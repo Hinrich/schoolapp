@@ -37,7 +37,8 @@ h1{font-size:clamp(26px,5vw,38px);margin:0}
 <header>
   <div class="badge" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2z"/><path d="M8 8h6M8 12h6"/></svg></div>
   <div><h1 id="title">Testy szkolne</h1><p class="sub" id="subtitle">Wpisz odpowiedź sam. Za każdym razem inne pytania, a przy błędzie dowiesz się, dlaczego.</p>
-  <button class="home-link hidden" id="homeLink" type="button">← Wszystkie testy</button></div>
+  <button class="home-link hidden" id="homeLink" type="button">← Wszystkie testy</button>
+  <p class="sub acct hidden" id="acct"></p></div>
 </header>
 
 <style>
@@ -159,6 +160,27 @@ background-image:linear-gradient(90deg,transparent 40px,var(--red) 40px,var(--re
   <div class="row"><button class="go" id="stPractice">Ćwicz najtrudniejsze</button><button class="ghost" id="stBack">Wróć</button><button class="ghost danger" id="stClear">Wyczyść statystyki</button></div>
 </section>
 
+<style>
+.acct{margin-top:4px}.acct .home-link{font-size:14px;min-height:28px}
+.lg{display:grid;gap:12px;max-width:420px}
+.lg label{display:grid;gap:4px;font-weight:700}
+.lg input{min-height:50px;padding:10px 14px;border-radius:14px;border:2px solid var(--rule);background:var(--paper);color:var(--ink);font:600 18px Nunito,sans-serif}
+.lg input:focus{outline:none;border-color:var(--blue)}
+.lg .row{margin-top:6px}
+.note{color:var(--ok);font-weight:700;margin:0;font-size:15px}
+</style>
+<section class="paper hidden" id="login">
+  <h2>Logowanie</h2>
+  <p class="sub">Po zalogowaniu wyniki i statystyki są takie same na każdym urządzeniu.</p>
+  <form class="lg" id="lgForm">
+    <label>E-mail<input id="lgMail" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
+    <label>Hasło<input id="lgPass" type="password" autocomplete="current-password" required></label>
+    <p class="warn hidden" id="lgErr"></p>
+    <p class="note hidden" id="lgMsg"></p>
+    <div class="row"><button class="go" id="lgGo">Zaloguj</button><button class="ghost" type="button" id="lgReset">Nie pamiętam hasła</button><button class="ghost" type="button" id="lgBack">Wróć</button></div>
+  </form>
+</section>
+
 </div>
 <script id="embedded" type="application/json"></script>
 <script>
@@ -170,7 +192,10 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const norm=s=>String(s).toLowerCase().replace(/[’‘`´]/g,"'").replace(/œ/g,"oe").replace(/æ/g,"ae").replace(/[.!?,…;:„”"«»“]/g," ").replace(/'\s+/g,"'").replace(/\s+/g," ").trim();
 const loose=s=>norm(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/['\s-]/g,"");
 const store={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const VIEWS=["home","setup","quiz","res","stats"];
+const VIEWS=["home","setup","quiz","res","stats","login"];
+// Konto do synchronizacji wyników między urządzeniami (Firebase, e-mail + hasło).
+// Wklej tu obiekt firebaseConfig z konsoli Firebase; null = bez logowania, tylko ta przeglądarka.
+const FIREBASE={apiKey:"AIzaSyDtSfIAYF6a4MtZotoGi0IOALvPcNtddOc",authDomain:"schoolapp-68048.firebaseapp.com",projectId:"schoolapp-68048",storageBucket:"schoolapp-68048.firebasestorage.app",messagingSenderId:"158859444503",appId:"1:158859444503:web:d2919888eb5a3a7ce7b752"};
 const show=id=>VIEWS.forEach(x=>$(x).classList.toggle("hidden",x!==id));
 
 // ================= wczytywanie testów =================
@@ -302,10 +327,23 @@ $("back").onclick=()=>show("setup");
 $("exit").onclick=()=>{const done=i+(answered?1:0);if(!done){show("setup");return}qs=qs.slice(0,done);results()};
 
 // ================= statystyki =================
-// Zapis: konto Claude (db, prywatnie dla każdej osoby) albo, poza claude.ai, pamięć przeglądarki.
-let ST={items:{},hist:[]},ref=null,saving=false,dirty=false,saveT=null,dbp=null;
+// Zapis: zawsze pamięć przeglądarki, a dodatkowo konto Claude (na claude.ai, db prywatnie dla każdej osoby)
+// albo konto Firebase (poza claude.ai, po zalogowaniu e-mailem i hasłem).
+let ST={items:{},hist:[]},ref=null,refWho="",saving=false,dirty=false,saveT=null,dbp=null;
 const lkey=()=>"stats:"+T.id;
-const getDb=()=>dbp||(dbp=(async()=>{try{if(!window.claude||!window.claude.use)return null;const [d,u]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);if(!d||!u)return null;const id=await u.id();return id?{d,id}:null}catch(e){return null}})());
+const canFb=()=>!!FIREBASE&&!(window.claude&&window.claude.use)&&/^https?:$/.test(location.protocol);
+let fbp=null,fbUid=null;
+const getFb=()=>fbp||(fbp=(async()=>{const v="https://www.gstatic.com/firebasejs/13.4.0/firebase-";
+ const [a,au,fs]=await Promise.all([import(v+"app.js"),import(v+"auth.js"),import(v+"firestore.js")]);
+ const app=a.initializeApp(FIREBASE),auth=au.getAuth(app),db=fs.getFirestore(app);
+ await auth.authStateReady();fbUid=auth.currentUser?auth.currentUser.uid:null;return{au,fs,auth,db}})().catch(e=>{fbp=null;throw e}));
+const getDb=()=>dbp||(dbp=(async()=>{try{
+ if(window.claude&&window.claude.use){const [d,u]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);if(!d||!u)return null;const id=await u.id();return id?{who:"",doc:tid=>d.doc(`data/users/${id}/stats-${tid}`)}:null}
+ if(!canFb())return null;const f=await getFb(),u=f.auth.currentUser;if(!u)return null;
+ return{who:u.email||"",doc:tid=>{const r=f.fs.doc(f.db,"users",u.uid,"stats",tid);
+  // setDoc czeka na serwer; bez internetu Firestore trzyma zapis w kolejce, więc nie blokujemy kolejnych zapisów
+  return{get:async()=>{const x=await f.fs.getDoc(r);return{exists:x.exists(),data:()=>x.data()}},set:v=>Promise.race([f.fs.setDoc(r,v),new Promise(ok=>setTimeout(ok,5000))])}}};
+}catch(e){return null}})());
 function merge(a,b){const out={items:{...(a.items||{})},hist:[...(a.hist||[])]};
  for(const[k,v]of Object.entries(b.items||{})){const o=out.items[k];if(!o||(v.r+v.w)>(o.r+o.w))out.items[k]=v}
  const seen=new Set(out.hist.map(h=>h.d+h.s+h.n));for(const h of b.hist||[])if(!seen.has(h.d+h.s+h.n))out.hist.push(h);
@@ -313,18 +351,46 @@ function merge(a,b){const out={items:{...(a.items||{})},hist:[...(a.hist||[])]};
 async function loadStats(){
  const tid=T.id;ref=null;const s=store.get(lkey());ST=s&&s.items?{items:s.items,hist:s.hist||[]}:{items:{},hist:[]};srcNote();
  const c=await getDb();if(!c||!T||T.id!==tid){srcNote();return}
- try{const r=c.d.doc(`data/users/${c.id}/stats-${tid}`),snap=await r.get();if(!T||T.id!==tid)return;ref=r;
+ try{const r=c.doc(tid),snap=await r.get();if(!T||T.id!==tid)return;ref=r;refWho=c.who;
   const hadLocal=Object.keys(ST.items).length>0;
   if(snap.exists)ST=merge(JSON.parse(JSON.stringify(snap.data())),ST);
   if(hadLocal)persist();else store.set(lkey(),ST);
  }catch(e){ref=null}
  srcNote();if(!$("stats").classList.contains("hidden"))renderStats();}
-const srcNote=()=>{$("stSrc").textContent=ref?"Wyniki zapisują się na koncie Claude, na którym otwarto tę stronę, i są widoczne na każdym urządzeniu z tym kontem.":"Wyniki zapisują się tylko w tej przeglądarce."};
+const srcNote=()=>{$("stSrc").textContent=!ref?(canFb()?"Wyniki zapisują się tylko w tej przeglądarce. Zaloguj się (u góry strony), żeby były takie same na każdym urządzeniu.":"Wyniki zapisują się tylko w tej przeglądarce.")
+ :refWho?`Wyniki zapisują się na koncie ${refWho} i są widoczne na każdym urządzeniu po zalogowaniu.`:"Wyniki zapisują się na koncie Claude, na którym otwarto tę stronę, i są widoczne na każdym urządzeniu z tym kontem."};
 function persist(){store.set(lkey(),ST);if(!ref)return;dirty=true;clearTimeout(saveT);saveT=setTimeout(flush,1200)}
 async function flush(){if(!ref||saving||!dirty)return;saving=true;dirty=false;
- try{await ref.set(JSON.parse(JSON.stringify(ST)))}catch(e){const c=e&&e.code;if(c&&c!=="unavailable"&&c!=="resource_exhausted"){ref=null;srcNote()}else dirty=true}
+ try{await ref.set(JSON.parse(JSON.stringify(ST)))}catch(e){const c=e&&e.code;if(c&&!["unavailable","resource_exhausted","resource-exhausted","deadline-exceeded"].includes(c)){ref=null;srcNote()}else dirty=true}
  saving=false;if(dirty&&ref)saveT=setTimeout(flush,3000)}
 addEventListener("pagehide",()=>{if(dirty)flush()});
+
+// ================= logowanie (Firebase) =================
+let lgPrev="home";
+function renderAcct(u){const a=$("acct");a.innerHTML="";a.classList.remove("hidden");
+ const b=document.createElement("button");b.type="button";b.className="home-link";
+ if(u){a.append(`Zalogowano: ${u.email} · `);b.textContent="Wyloguj";b.onclick=logout}
+ else{a.append("Wyniki tylko w tej przeglądarce · ");b.textContent="Zaloguj się";b.onclick=openLogin}
+ a.append(b)}
+function openLogin(){const cur=VIEWS.find(x=>!$(x).classList.contains("hidden"));if(cur&&cur!=="login")lgPrev=cur;
+ $("lgErr").classList.add("hidden");$("lgMsg").classList.add("hidden");$("lgPass").value="";show("login");$("lgMail").focus()}
+const lgClose=()=>show(lgPrev);
+const lgSay=(id,t)=>{$("lgErr").classList.add("hidden");$("lgMsg").classList.add("hidden");$(id).textContent=t;$(id).classList.remove("hidden")};
+const lgWhy=e=>{const c=e&&e.code||"";
+ if(/invalid-credential|wrong-password|user-not-found|invalid-email|missing-password/.test(c))return"Zły e-mail albo hasło. Sprawdź i spróbuj jeszcze raz.";
+ if(/too-many-requests/.test(c))return"Za dużo prób. Spróbuj ponownie za kilka minut.";
+ if(/network/.test(c))return"Brak połączenia z internetem.";
+ return"Nie udało się ("+(c||"błąd")+").";};
+$("lgForm").onsubmit=async e=>{e.preventDefault();const go=$("lgGo");go.disabled=true;
+ try{const f=await getFb();await f.au.signInWithEmailAndPassword(f.auth,$("lgMail").value.trim(),$("lgPass").value);$("lgPass").value="";lgClose()}
+ catch(err){lgSay("lgErr",lgWhy(err))}go.disabled=false};
+$("lgReset").onclick=async()=>{const m=$("lgMail").value.trim();if(!m){lgSay("lgErr","Najpierw wpisz e-mail.");$("lgMail").focus();return}
+ try{const f=await getFb();await f.au.sendPasswordResetEmail(f.auth,m);lgSay("lgMsg","Jeśli to konto istnieje, na ten adres przyjdzie link do zmiany hasła.")}
+ catch(err){lgSay("lgErr",lgWhy(err))}};
+$("lgBack").onclick=lgClose;
+async function logout(){clearTimeout(saveT);try{await flush()}catch(e){}try{const f=await getFb();await f.au.signOut(f.auth)}catch(e){}}
+if(canFb())getFb().then(f=>{renderAcct(f.auth.currentUser);
+ f.au.onAuthStateChanged(f.auth,u=>{renderAcct(u);const id=u?u.uid:null;if(id===fbUid)return;fbUid=id;dbp=null;ref=null;if(T)loadStats()})}).catch(()=>{});
 function rec(q,ok,you){const k=q.sk||q.id;const it=ST.items[k]||(ST.items[k]={l:q.sl||q.q,t:q.secName,tid:q.sec,r:0,w:0,lw:"",s:0});it.l=q.sl||q.q;it.t=q.secName;it.tid=q.sec;
  if(ok){it.r++;it.s=(it.s||0)+1}else{it.w++;it.lw=you;it.s=0}persist()}
 function addSession(s,n){if(!n)return;const d=new Date(),p=x=>String(x).padStart(2,"0");ST.hist.push({d:`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`,s,n,e:exam?1:0});ST.hist=ST.hist.slice(-30);persist()}
