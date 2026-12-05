@@ -151,8 +151,8 @@ background-image:linear-gradient(90deg,transparent 40px,var(--red) 40px,var(--re
 .rt th{text-align:left;font-size:13.5px;color:var(--soft);font-weight:700;padding:4px 6px;border-bottom:2px solid var(--rule)}
 .rt td{padding:7px 6px;border-bottom:1px solid var(--rule2);vertical-align:middle}
 .rt .n{text-align:right;white-space:nowrap;font-weight:700}.rt th.n{text-align:right}
-.rt .g{width:42%}.rt .g div{display:flex;align-items:center;gap:8px}.rt .g .track{flex:1}.rt .g b{min-width:3.2em;text-align:right}
-@media(max-width:600px){.rt{font-size:14px}.rt th{font-size:11.5px}.rt td,.rt th{padding:6px 3px}.rt .g{width:30%}.rt .g div{flex-direction:column;align-items:stretch;gap:3px}.rt .g .track{flex:none;height:8px}.rt .g b{text-align:left}}
+.rt .g{width:36%}.rt .short{display:none}.rt .g div{display:flex;align-items:center;gap:8px}.rt .g .track{flex:1}.rt .g b{min-width:3.2em;text-align:right}
+@media(max-width:600px){.rt .full{display:none}.rt .short{display:inline}.rt{font-size:14px}.rt th{font-size:11.5px}.rt td,.rt th{padding:6px 3px}.rt .g{width:30%}.rt .g div{flex-direction:column;align-items:stretch;gap:3px}.rt .g .track{flex:none;height:8px}.rt .g b{text-align:left}}
 .trow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 8em;gap:10px;align-items:center;padding:6px 0;font-size:15.5px}
 @media(max-width:600px){.trow{grid-template-columns:minmax(0,1fr) 7.5em}.trow .track{grid-column:1/-1;grid-row:2}}
 .track{height:14px;border-radius:99px;background:var(--rule2);overflow:hidden}
@@ -425,11 +425,12 @@ function pOk(it){if(!it||!(it.r+it.w))return P_NEW;const s=it.s||0;
  let p=s>=3?.93:s===2?.87:s===1?.72:.3+.25*it.r/(it.r+it.w);
  if(it.d){const days=(Date.now()-it.d)/864e5;p*=Math.max(.8,1-.015*Math.max(0,days-2))}return p}
 // Prognoza pełnego sprawdzianu: z każdego działu n pytań × średnia szansa po jego kluczach (każdy klucz tak samo).
-function predict(){let exp=0,tot=0,seen=0,mast=0,weak=0,all=0;const secs=[];
- for(const s of T.sections){const keys=[...new Set(s.items.map(it=>it.sk||it.id))];let sum=0,sm=0,ss=0;
-  for(const k of keys){const it=ST.items[k];sum+=pOk(it);if(it&&it.r+it.w){ss++;if((it.s||0)>=2)sm++;if(!it.s)weak++}}
-  const avg=sum/keys.length;exp+=s.n*avg;tot+=s.n;seen+=ss;mast+=sm;all+=keys.length;secs.push({name:s.name,p:avg,keys:keys.length,seen:ss,mast:sm})}
- const pct=tot?Math.round(exp/tot*100):0;return{exp:Math.round(exp),tot,pct,seen,mast,weak,all,secs}}
+const MASTER=3; // opanowane = tyle razy dobrze z rzędu (jak w learnW)
+function predict(){let exp=0,tot=0,seen=0,know=0,mast=0,weak=0,all=0;const secs=[];
+ for(const s of T.sections){const keys=[...new Set(s.items.map(it=>it.sk||it.id))];let sum=0,sm=0,ss=0,sk=0;
+  for(const k of keys){const it=ST.items[k];sum+=pOk(it);if(it&&it.r+it.w){ss++;if(it.s)sk++;else weak++;if((it.s||0)>=MASTER)sm++}}
+  const avg=sum/keys.length;exp+=s.n*avg;tot+=s.n;seen+=ss;know+=sk;mast+=sm;all+=keys.length;secs.push({name:s.name,p:avg,keys:keys.length,seen:ss,know:sk,mast:sm})}
+ const pct=tot?Math.round(exp/tot*100):0;return{exp:Math.round(exp),tot,pct,seen,know,mast,weak,all,secs}}
 const gradeOf=pct=>{const g=(T.grading||[]).find(([p])=>pct>=p);return g?g[1]:""};
 let examPred=null;
 const hardList=()=>Object.entries(ST.items).filter(([,v])=>v.w>0).sort((a,b)=>(b[1].w/(b[1].r+b[1].w))-(a[1].w/(a[1].r+a[1].w))||b[1].w-a[1].w);
@@ -440,19 +441,19 @@ function renderStats(){
  const P=predict(),g=gradeOf(P.pct);
  b.append(h("h3","Gotowość do sprawdzianu"));const rd=h("div",null,"ready");
  rd.append(h("p","Gdyby sprawdzian był dziś, wynik byłby mniej więcej taki:"),h("div",`${P.exp} / ${P.tot}`,"big"),h("p",`${P.pct}%${g?" → "+g:""}`));
- const nums=h("div",null,"nums");nums.append(h("span",`Przećwiczone: ${P.seen} z ${P.all}`),h("span",`Opanowane: ${P.mast}`),h("span",`Do poprawy: ${P.weak}`));rd.append(nums);
+ const nums=h("div",null,"nums");nums.append(h("span",`Przećwiczone: ${P.seen} z ${P.all}`),h("span",`Umie: ${P.know}`),h("span",`Opanowane: ${P.mast}`),h("span",`Do poprawy: ${P.weak}`));rd.append(nums);
  const ex=ST.hist.filter(x=>x.e).slice(-5).reverse();
  if(ex.length){const p=h("p",null,"sub");p.textContent="Próbne sprawdziany: "+ex.map(x=>`${x.d.slice(5,10).split("-").reverse().join(".")} ${Math.round(x.s/x.n*100)}%${x.p!=null?` (prognoza ${x.p}%)`:""}`).join(" · ");rd.append(p)}
  else rd.append(h("p","Najpewniejsza miara to próbny sprawdzian: w ustawieniach wybierz tryb „Sprawdzian”.","sub"));
- rd.append(h("p","To szacunek z ostatnich odpowiedzi: „opanowane” = co najmniej 2 razy dobrze z rzędu, „do poprawy” = ostatnio źle.","sub"));b.append(rd);
+ rd.append(h("p","To szacunek z ostatnich odpowiedzi: „umie” = ostatnio dobrze, „opanowane” = co najmniej 3 razy dobrze z rzędu, „do poprawy” = ostatnio źle.","sub"));b.append(rd);
  b.append(h("h3","Działy"));
- const tb=h("table",null,"rt"),hr=h("tr");[["Dział",""],["Gotowość","g"],["Przećwiczone","n"],["Opanowane","n"]].forEach(([t,c])=>hr.append(h("th",t,c)));
+ const tb=h("table",null,"rt"),hr=h("tr");[["Dział","Dział",""],["Gotowość","Gotowość","g"],["Przećwiczone","Było","n"],["Umie","Umie","n"],["Opanowane","Opan.","n"]].forEach(([t,sh,c])=>{const th=h("th",null,c);th.append(h("span",t,"full"),h("span",sh,"short"));hr.append(th)});
  const thd=h("thead");thd.append(hr);const tbd=h("tbody");tb.append(thd,tbd);
  P.secs.slice().sort((x,y)=>x.p-y.p).forEach(t=>{const p=Math.round(t.p*100),tr=h("tr");
   const bar=h("div",null,"track"),i=document.createElement("i");i.style.width=p+"%";i.style.background=p>=80?"var(--ok)":p>=50?"#f2b21b":"var(--bad)";bar.append(i);
   const g=h("td",null,"g"),gw=h("div");gw.append(bar,h("b",p+"%"));g.append(gw);
-  tr.append(h("td",t.name),g,h("td",`${t.seen} z ${t.keys}`,"n"),h("td",`${t.mast} z ${t.keys}`,"n"));tbd.append(tr)});
- b.append(tb,h("p","Gotowość = szansa dobrej odpowiedzi na sprawdzianie. Przećwiczone = było choć raz. Opanowane = co najmniej 2 razy dobrze z rzędu.","sub"));
+  tr.append(h("td",t.name),g,h("td",`${t.seen} z ${t.keys}`,"n"),h("td",`${t.know} z ${t.keys}`,"n"),h("td",`${t.mast} z ${t.keys}`,"n"));tbd.append(tr)});
+ b.append(tb,h("p","Gotowość = szansa dobrej odpowiedzi na sprawdzianie. Przećwiczone (było) = wypadło choć raz. Umie = ostatnio dobrze. Opanowane = co najmniej 3 razy dobrze z rzędu.","sub"));
  const hard=hardList().slice(0,15);b.append(h("h3","Najwięcej problemów"));
  if(!hard.length)b.append(h("p","Na razie bez błędów. Brawo!","empty"));
  else{const ul=h("ul",null,"hard");hard.forEach(([,x])=>{const li=document.createElement("li");li.append(h("span",x.l,"lab"),h("span",`błędy: ${x.w} z ${x.r+x.w}`,"cnt"));if(x.lw)li.append(h("span",`Ostatnio wpisane: ${x.lw}`,"lw"));ul.append(li)});b.append(ul)}
