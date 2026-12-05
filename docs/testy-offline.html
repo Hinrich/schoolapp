@@ -452,7 +452,7 @@ function renderStats(){
  P.secs.slice().sort((x,y)=>x.p-y.p).forEach(t=>{const p=Math.round(t.p*100),tr=h("tr");
   const bar=h("div",null,"track"),i=document.createElement("i");i.style.width=p+"%";i.style.background=p>=80?"var(--ok)":p>=50?"#f2b21b":"var(--bad)";bar.append(i);
   const g=h("td",null,"g"),gw=h("div");gw.append(bar,h("b",p+"%"));g.append(gw);
-  tr.append(h("td",t.name),g,h("td",`${t.seen} z ${t.keys}`,"n"),h("td",`${t.know} z ${t.keys}`,"n"),h("td",`${t.mast} z ${t.keys}`,"n"));tbd.append(tr)});
+  tr.append(h("td",t.name),g,h("td",`${t.seen}/${t.keys}`,"n"),h("td",`${t.know}/${t.keys}`,"n"),h("td",`${t.mast}/${t.keys}`,"n"));tbd.append(tr)});
  b.append(tb,h("p","Gotowość = szansa dobrej odpowiedzi na sprawdzianie. Przećwiczone (było) = wypadło choć raz. Umie = ostatnio dobrze. Opanowane = co najmniej 3 razy dobrze z rzędu.","sub"));
  const hard=hardList().slice(0,15);b.append(h("h3","Najwięcej problemów"));
  if(!hard.length)b.append(h("p","Na razie bez błędów. Brawo!","empty"));
