@@ -15,7 +15,7 @@ Użytkownik zwykle przysyła zdjęcia stron podręcznika i mówi, które ćwicze
    - Gdzie pasują, używaj pomocników z `tools/lib.mjs` (`vocab`, `conj`, `phrases`).
 3. `node build.mjs` – buduje `docs/` (strona + `docs/testy-offline.html`).
 4. `node tools/check.mjs` – musi zakończyć się „OK”. Napraw każdy zgłoszony problem.
-5. Commit i push (GitHub Pages serwuje folder `docs/`).
+5. Zapytaj użytkownika o zgodę (powiedz, co zmieniono i co przetestowano, a czego nie), potem commit i push (GitHub Pages serwuje folder `docs/`). Bez wyraźnej zgody nie commituj.
 
 ## Jak działa apka (`app/index.html`)
 
