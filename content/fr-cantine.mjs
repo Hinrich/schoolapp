@@ -46,7 +46,7 @@ const partItems = PNOUNS.flatMap(n => PERS.map(([p, k]) => {
         ["de", `„de” stawiamy dopiero w przeczeniu (ne… pas). W zwykłym zdaniu: ${c}.`],
         [n.art, `Gdy jemy lub pijemy „trochę czegoś”, zamiast ${n.art} mówimy ${c}.`]],
     good: `${PWHY[c]}. Mówimy ${n.a}, więc ${glue(c + " " + n.w)}.`, rule: `${PWHY[c]}. Mówimy ${n.a}, więc ${c}.`,
-    sk: `p:${n.art}`, sl: `${c} (przed słowami z ${n.art})`,
+    sk: `p:${n.w}`, sl: `${n.pl} → ${glue(c + " " + n.w)}`,
   });
 }));
 

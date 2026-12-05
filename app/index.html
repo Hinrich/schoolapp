@@ -433,7 +433,8 @@ function predict(){let exp=0,tot=0,seen=0,know=0,mast=0,weak=0,all=0;const secs=
  const pct=tot?Math.round(exp/tot*100):0;return{exp:Math.round(exp),tot,pct,seen,know,mast,weak,all,secs}}
 const gradeOf=pct=>{const g=(T.grading||[]).find(([p])=>pct>=p);return g?g[1]:""};
 let examPred=null;
-const hardList=()=>Object.entries(ST.items).filter(([,v])=>v.w>0).sort((a,b)=>(b[1].w/(b[1].r+b[1].w))-(a[1].w/(a[1].r+a[1].w))||b[1].w-a[1].w);
+// tylko klucze, które są w obecnej wersji testu (stare klucze po zmianie sk lub usunięciu pytań zostają w danych, ale się nie pokazują)
+const hardList=()=>{const live=new Set(T.sections.flatMap(s=>s.items.map(it=>it.sk||it.id)));return Object.entries(ST.items).filter(([k,v])=>v.w>0&&live.has(k)).sort((a,b)=>(b[1].w/(b[1].r+b[1].w))-(a[1].w/(a[1].r+a[1].w))||b[1].w-a[1].w)};
 function renderStats(){
  srcNote();const items=Object.values(ST.items),b=$("stBody");b.innerHTML="";
  const h=(tag,txt,cls)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
