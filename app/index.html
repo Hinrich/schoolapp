@@ -244,13 +244,20 @@ $("setup").addEventListener("change",total);
 // ================= losowanie =================
 // waga: nowe = 1, częste błędy do 5, ostatnio źle +2, opanowane (3 dobrze z rzędu) o połowę rzadziej
 function learnW(sk){if(exam)return 1;const it=ST.items[sk];if(!it||!(it.r+it.w))return 1;let w=1+4*it.w/(it.r+it.w);if(it.w>0&&!it.s)w+=2;if((it.s||0)>=3)w=Math.max(.4,w*.5);return w}
+// pokrycie (trening): dopóki jakiś klucz sk działu nie ma jeszcze COVER odpowiedzi, losujemy tylko spośród
+// najmniej przećwiczonych kluczy (każdy klucz z równą szansą), bez wag nauki
+const COVER=1;
+const seen=sk=>{const it=ST.items[sk];return it?it.r+it.w:0};
 function build(){
  const out=[];
  for(const s of T.sections.filter(s=>cfg.topics.includes(s.id))){
   const n=Math.min(quota(s),s.items.length),used=new Set(),cnt={};
   for(let k=0;k<n;k++){
-   const pool=s.items.filter(it=>!used.has(it.id));
-   const ws=pool.map(it=>(it.wt||1)*learnW(it.sk||it.id)/(1+(cnt[it.sk||it.id]||0)*1.5));
+   let pool=s.items.filter(it=>!used.has(it.id)),ws;
+   const cov=it=>seen(it.sk||it.id)+(cnt[it.sk||it.id]||0),low=exam?COVER:Math.min(...pool.map(cov));
+   if(low<COVER){pool=pool.filter(it=>cov(it)===low);const per={};for(const it of pool)per[it.sk||it.id]=(per[it.sk||it.id]||0)+(it.wt||1);
+    ws=pool.map(it=>(it.wt||1)/per[it.sk||it.id]);}
+   else ws=pool.map(it=>(it.wt||1)*learnW(it.sk||it.id)/(1+(cnt[it.sk||it.id]||0)*1.5));
    let r=Math.random()*ws.reduce((a,b)=>a+b,0),pick=pool[pool.length-1];
    for(let j=0;j<pool.length;j++){r-=ws[j];if(r<=0){pick=pool[j];break}}
    used.add(pick.id);cnt[pick.sk||pick.id]=(cnt[pick.sk||pick.id]||0)+1;out.push({...pick,sec:s.id,secName:s.name});}}
@@ -280,11 +287,15 @@ async function speak(text,btn){btn.classList.add("on");
 const SPK='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Posłuchaj</span>';
 
 // ================= przebieg testu =================
+// W treningu błędne pytanie wraca w tym samym teście (kilka pytań później, najwyżej REP razy).
+// Powtórki (rep>0) nie liczą się do wyniku ani do statystyk – liczy się pierwsza odpowiedź.
+const REP=2,REP_GAP=3;
 let qs=[],i=0,score=0,wrong=[],answered=false,exam=false;
+const firstOnly=()=>qs.filter(q=>!q.rep);
 function start(list,ex){exam=!!ex;qs=list;i=0;score=0;wrong=[];if(!qs.length)return;show("quiz");render();$("quiz").scrollIntoView({block:"start",behavior:"smooth"})}
 function render(){
  const q=qs[i];answered=false;
- $("qtag").textContent=(exam?"Sprawdzian · ":"")+q.secName;$("check").textContent=exam?"Zatwierdź":"Sprawdź";
+ $("qtag").textContent=(exam?"Sprawdzian · ":q.rep?"Jeszcze raz · ":"")+q.secName;$("check").textContent=exam?"Zatwierdź":"Sprawdź";
  $("qnum").textContent=`Pytanie ${i+1} z ${qs.length}`;$("qbar").style.width=(i/qs.length*100)+"%";
  $("qtext").textContent=q.q;$("qhint").textContent=q.hint||"";
  const inp=$("inp");inp.value="";inp.className="";inp.disabled=false;$("check").disabled=false;
@@ -293,22 +304,23 @@ function check(){
  if(answered)return next();
  const q=qs[i],raw=$("inp").value,inp=$("inp");
  if(!raw.trim()){inp.focus();return}
- const g=grade(q,raw);answered=true;rec(q,g.ok,raw.trim());
+ const g=grade(q,raw);answered=true;if(!q.rep)rec(q,g.ok,raw.trim());
+ const again=!exam&&!g.ok&&(q.rep||0)<REP;if(again){qs.splice(Math.min(qs.length,i+1+REP_GAP),0,{...q,rep:(q.rep||0)+1});$("qnum").textContent=`Pytanie ${i+1} z ${qs.length}`}
  if(exam){if(g.ok)score++;else wrong.push({q,you:raw.trim(),why:g.why});next();return}
  inp.disabled=true;$("check").disabled=true;inp.className=g.ok?"ok":"bad";
  const fb=document.createElement("div"),st=document.createElement("strong"),p=document.createElement("div");
  fb.className="fb "+(g.ok?"ok":"bad");fb.append(st,p);
- if(g.ok){score++;st.textContent=R(["Brawo!","Świetnie!","Super, dobrze!","Tak jest!"]);p.textContent=(q.good||q.rule||"")+(q.a[0]===raw.trim()?"":" Poprawny zapis: "+q.a[0]);}
- else{st.textContent=g.near?"Prawie!":"Niestety, to nie to.";p.textContent=g.why;const c=document.createElement("div");c.className="cor";c.textContent="Poprawnie: "+q.a[0];fb.append(c);wrong.push({q,you:raw.trim(),why:g.why})}
+ if(g.ok){if(!q.rep)score++;st.textContent=R(["Brawo!","Świetnie!","Super, dobrze!","Tak jest!"]);p.textContent=(q.good||q.rule||"")+(q.a[0]===raw.trim()?"":" Poprawny zapis: "+q.a[0]);}
+ else{st.textContent=g.near?"Prawie!":"Niestety, to nie to.";p.textContent=g.why;const c=document.createElement("div");c.className="cor";c.textContent="Poprawnie: "+q.a[0];fb.append(c);if(!q.rep)wrong.push({q,you:raw.trim(),why:g.why});if(again){const r=document.createElement("div");r.className="keys";r.textContent="To pytanie wróci za chwilę – spróbujesz jeszcze raz.";fb.append(r)}}
  if(T.lang){const sb=document.createElement("button"),txt=sayText(q);sb.type="button";sb.className="say";sb.innerHTML=SPK;sb.title=txt;sb.onclick=()=>speak(txt,sb);fb.append(sb)}
  $("fb").appendChild(fb);
  const nx=$("next");nx.textContent=i+1<qs.length?"Dalej →":"Zobacz wynik";nx.classList.remove("hidden");nx.focus({preventScroll:true});}
 function next(){if(!answered)return;i++;if(i<qs.length)render();else results()}
 function results(){
- addSession(score,qs.length);
- const pct=Math.round(score/qs.length*100),st=pct>=95?3:pct>=75?2:pct>=50?1:0;
+ const n=firstOnly().length;addSession(score,n);
+ const pct=Math.round(score/n*100),st=pct>=95?3:pct>=75?2:pct>=50?1:0;
  $("rtitle").textContent=exam?"Wynik sprawdzianu":pct===100?"Bez ani jednego błędu!":"Twój wynik";
- $("rscore").textContent=`${score} / ${qs.length}`;$("rstars").textContent="★".repeat(st)+"☆".repeat(3-st);
+ $("rscore").textContent=`${score} / ${n}`;$("rstars").textContent="★".repeat(st)+"☆".repeat(3-st);
  if(exam){const g=(T.grading||[]).find(([p])=>pct>=p);$("rmsg").textContent=(g?`Ocena: ${g[1]}.`:`${pct}%.`)+(wrong.length?" Poniżej omówienie błędów.":" Bez żadnego błędu!")}
  else $("rmsg").textContent=pct===100?"Jesteś gotowy na sprawdzian!":pct>=75?"Bardzo dobrze! Przejrzyj błędy poniżej i spróbuj jeszcze raz.":pct>=50?"Nieźle! Przeczytaj wyjaśnienia błędów i powtórz je.":"Spokojnie, przeczytaj wyjaśnienia i spróbuj jeszcze raz.";
  $("rlist").innerHTML="";
@@ -324,7 +336,7 @@ $("acc").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||
 $("again").onclick=()=>{exam=cfg.mode==="exam";start(build(),exam)};
 $("redo").onclick=()=>start(shuffle(wrong.map(w=>w.q)),false);
 $("back").onclick=()=>show("setup");
-$("exit").onclick=()=>{const done=i+(answered?1:0);if(!done){show("setup");return}qs=qs.slice(0,done);results()};
+$("exit").onclick=()=>{const done=i+(answered?1:0);qs=qs.slice(0,done);if(!firstOnly().length){show("setup");return}results()};
 
 // ================= statystyki =================
 // Zapis: zawsze pamięć przeglądarki, a dodatkowo konto Claude (na claude.ai, db prywatnie dla każdej osoby)
