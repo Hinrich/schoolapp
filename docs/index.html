@@ -147,6 +147,12 @@ background-image:linear-gradient(90deg,transparent 40px,var(--red) 40px,var(--re
 .ready p{margin:4px 0}
 .nums{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;font-weight:700;margin-top:8px}
 .nums span{white-space:nowrap}
+.rt{width:100%;border-collapse:collapse;font-size:15.5px}
+.rt th{text-align:left;font-size:13.5px;color:var(--soft);font-weight:700;padding:4px 6px;border-bottom:2px solid var(--rule)}
+.rt td{padding:7px 6px;border-bottom:1px solid var(--rule2);vertical-align:middle}
+.rt .n{text-align:right;white-space:nowrap;font-weight:700}.rt th.n{text-align:right}
+.rt .g{width:42%}.rt .g div{display:flex;align-items:center;gap:8px}.rt .g .track{flex:1}.rt .g b{min-width:3.2em;text-align:right}
+@media(max-width:600px){.rt{font-size:14px}.rt th{font-size:11.5px}.rt td,.rt th{padding:6px 3px}.rt .g{width:30%}.rt .g div{flex-direction:column;align-items:stretch;gap:3px}.rt .g .track{flex:none;height:8px}.rt .g b{text-align:left}}
 .trow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 8em;gap:10px;align-items:center;padding:6px 0;font-size:15.5px}
 @media(max-width:600px){.trow{grid-template-columns:minmax(0,1fr) 7.5em}.trow .track{grid-column:1/-1;grid-row:2}}
 .track{height:14px;border-radius:99px;background:var(--rule2);overflow:hidden}
@@ -439,10 +445,14 @@ function renderStats(){
  if(ex.length){const p=h("p",null,"sub");p.textContent="Próbne sprawdziany: "+ex.map(x=>`${x.d.slice(5,10).split("-").reverse().join(".")} ${Math.round(x.s/x.n*100)}%${x.p!=null?` (prognoza ${x.p}%)`:""}`).join(" · ");rd.append(p)}
  else rd.append(h("p","Najpewniejsza miara to próbny sprawdzian: w ustawieniach wybierz tryb „Sprawdzian”.","sub"));
  rd.append(h("p","To szacunek z ostatnich odpowiedzi: „opanowane” = co najmniej 2 razy dobrze z rzędu, „do poprawy” = ostatnio źle.","sub"));b.append(rd);
- b.append(h("h3","Działy – gotowość"));
- P.secs.slice().sort((x,y)=>x.p-y.p).forEach(t=>{const p=Math.round(t.p*100);
-  const row=h("div",null,"trow"),tr=h("div",null,"track"),i=document.createElement("i");i.style.width=p+"%";i.style.background=p>=80?"var(--ok)":p>=50?"#f2b21b":"var(--bad)";tr.append(i);
-  row.append(h("span",t.name),tr,h("span",`${p}% · ${t.mast}/${t.keys}`,"pct"));b.append(row)});
+ b.append(h("h3","Działy"));
+ const tb=h("table",null,"rt"),hr=h("tr");[["Dział",""],["Gotowość","g"],["Przećwiczone","n"],["Opanowane","n"]].forEach(([t,c])=>hr.append(h("th",t,c)));
+ const thd=h("thead");thd.append(hr);const tbd=h("tbody");tb.append(thd,tbd);
+ P.secs.slice().sort((x,y)=>x.p-y.p).forEach(t=>{const p=Math.round(t.p*100),tr=h("tr");
+  const bar=h("div",null,"track"),i=document.createElement("i");i.style.width=p+"%";i.style.background=p>=80?"var(--ok)":p>=50?"#f2b21b":"var(--bad)";bar.append(i);
+  const g=h("td",null,"g"),gw=h("div");gw.append(bar,h("b",p+"%"));g.append(gw);
+  tr.append(h("td",t.name),g,h("td",`${t.seen} z ${t.keys}`,"n"),h("td",`${t.mast} z ${t.keys}`,"n"));tbd.append(tr)});
+ b.append(tb,h("p","Gotowość = szansa dobrej odpowiedzi na sprawdzianie. Przećwiczone = było choć raz. Opanowane = co najmniej 2 razy dobrze z rzędu.","sub"));
  const hard=hardList().slice(0,15);b.append(h("h3","Najwięcej problemów"));
  if(!hard.length)b.append(h("p","Na razie bez błędów. Brawo!","empty"));
  else{const ul=h("ul",null,"hard");hard.forEach(([,x])=>{const li=document.createElement("li");li.append(h("span",x.l,"lab"),h("span",`błędy: ${x.w} z ${x.r+x.w}`,"cnt"));if(x.lw)li.append(h("span",`Ostatnio wpisane: ${x.lw}`,"lw"));ul.append(li)});b.append(ul)}
