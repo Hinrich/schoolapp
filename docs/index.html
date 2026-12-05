@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testy szkolne</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheerful, clear, encouraging – a 10-year-old practising alone
+   IDEA: a school cahier with Seyès ruling and a red margin
+   PICTURE: the question card itself, sitting on ruled paper
+   COLOUR and TYPE: paper white, ink blue, margin red; Fredoka titles, Nunito text
+   LAYOUT: modest title, one card at a time (list of tests, settings, question, result, stats) */
+:root{color-scheme:light dark;--bg:light-dark(#eef1fb,#0f1424);--paper:light-dark(#fffefb,#161d33);--rule:light-dark(#cdd5f3,#26304f);--rule2:light-dark(#e6eafa,#1c2440);--ink:light-dark(#1b2552,#e7ebff);--soft:light-dark(#55608f,#a7b0d6);--blue:light-dark(#2443b8,#7d97ff);--red:light-dark(#d9432b,#ff7a63);--ok:light-dark(#1f8a4c,#5fd08f);--okbg:light-dark(#e3f5ea,#14301f);--bad:light-dark(#c3321c,#ff8a75);--badbg:light-dark(#fde8e4,#3a1a16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.q{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible+span,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(18px,4vw,40px) max(4vw,14px) 48px}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.badge{flex:none;width:44px;height:44px;border-radius:12px;background:var(--red);display:grid;place-items:center;box-shadow:0 3px 0 color-mix(in srgb,var(--red) 60%,#000)}
+h1{font-size:clamp(26px,5vw,38px);margin:0}
+.sub{margin:2px 0 0;color:var(--soft);font-size:15px}
+.home-link{background:none;border:0;padding:0;color:var(--blue);font-weight:700;font-size:15px;text-decoration:underline;min-height:32px}
+</style>
+<header>
+  <div class="badge" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2z"/><path d="M8 8h6M8 12h6"/></svg></div>
+  <div><h1 id="title">Testy szkolne</h1><p class="sub" id="subtitle">Wpisz odpowiedź sam. Za każdym razem inne pytania, a przy błędzie dowiesz się, dlaczego.</p>
+  <button class="home-link hidden" id="homeLink" type="button">← Wszystkie testy</button></div>
+</header>
+
+<style>
+.paper{position:relative;background:var(--paper);border-radius:18px;padding:26px 22px 24px 58px;box-shadow:0 1px 0 var(--rule),0 14px 34px -18px rgba(20,30,80,.35);
+background-image:linear-gradient(90deg,transparent 40px,var(--red) 40px,var(--red) 42px,transparent 42px),repeating-linear-gradient(0deg,transparent 0 31px,var(--rule) 31px 32px),repeating-linear-gradient(0deg,transparent 0 7px,var(--rule2) 7px 8px)}
+@media(max-width:600px){.paper{padding:20px 14px 20px 30px;background-image:linear-gradient(90deg,transparent 16px,var(--red) 16px,var(--red) 18px,transparent 18px),repeating-linear-gradient(0deg,transparent 0 31px,var(--rule) 31px 32px)}}
+.paper h2{font-size:24px;margin:0 0 10px}
+.tests{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.tests button{width:100%;text-align:left;padding:14px 16px;border-radius:14px;border:2px solid var(--rule);background:var(--paper);min-height:64px}
+.tests button:hover{border-color:var(--blue)}
+.tests b{display:block;font-family:Fredoka,sans-serif;font-size:20px;font-weight:600}
+.tests span{color:var(--soft);font-size:15px}
+.lbl{font-weight:700;margin:16px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--rule);background:var(--paper);font-weight:600;font-size:15px}
+.chip input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff}
+.go{min-height:52px;padding:12px 26px;border:0;border-radius:14px;background:var(--red);color:#fff;font-family:Fredoka,sans-serif;font-size:20px;font-weight:600;box-shadow:0 4px 0 color-mix(in srgb,var(--red) 60%,#000)}
+.go:active{transform:translateY(2px);box-shadow:0 2px 0 color-mix(in srgb,var(--red) 60%,#000)}
+.ghost{min-height:52px;padding:12px 22px;border-radius:14px;border:2px solid var(--blue);background:transparent;color:var(--blue);font-weight:700;font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.warn{color:var(--bad);font-weight:700;margin:10px 0 0;font-size:15px}
+.empty{color:var(--soft)}
+</style>
+<section class="paper" id="home">
+  <h2>Wybierz test</h2>
+  <ul class="tests" id="testList"><li class="empty">Wczytuję listę testów…</li></ul>
+</section>
+
+<section class="paper hidden" id="setup">
+  <h2>Ustaw test</h2>
+  <div class="lbl">Tematy</div>
+  <div class="chips" id="topics"></div>
+  <div class="lbl">Długość</div>
+  <div class="chips" id="counts"></div>
+  <div class="lbl">Tryb</div>
+  <div class="chips" id="modes"></div>
+  <p class="sub" id="total" style="margin-top:12px"></p>
+  <p class="warn hidden" id="warn">Zaznacz przynajmniej jeden temat.</p>
+  <div class="row"><button class="go" id="start">Zaczynamy!</button><button class="ghost" id="statsBtn" type="button">Statystyki</button></div>
+</section>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;color:var(--soft);font-weight:700}
+.tag{background:var(--rule2);color:var(--blue);padding:3px 10px;border-radius:999px}
+.bar{height:10px;border-radius:99px;background:var(--rule2);margin:10px 0 18px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:99px;transition:width .3s}
+.q{font-size:clamp(23px,4.2vw,31px);margin:0 0 6px}
+.hint{color:var(--soft);font-size:15px;margin:0 0 14px}
+.ans{display:flex;gap:10px;flex-wrap:wrap}
+.ans input{flex:1 1 240px;min-height:54px;padding:10px 14px;border-radius:14px;border:2px solid var(--rule);background:var(--paper);color:var(--ink);font:600 20px Nunito,sans-serif}
+.ans input:focus{outline:none;border-color:var(--blue)}
+.ans input.ok{border-color:var(--ok);background:var(--okbg)}.ans input.bad{border-color:var(--bad);background:var(--badbg)}
+.check{min-height:54px;padding:10px 22px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-weight:700;font-size:17px}
+.accents{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.accents button{min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--rule);background:var(--paper);font-size:19px;font-weight:700}
+.accents button:hover{border-color:var(--blue)}
+.fb{margin-top:16px;padding:14px 16px;border-radius:14px;font-size:16.5px}
+.fb.ok{background:var(--okbg);border-left:5px solid var(--ok)}
+.fb.bad{background:var(--badbg);border-left:5px solid var(--bad)}
+.fb strong{display:block;font-family:Fredoka,sans-serif;font-size:19px;margin-bottom:2px}
+.fb .cor{margin-top:6px;font-weight:700}
+.say{display:inline-flex;align-items:center;gap:8px;margin-top:10px;min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--blue);background:var(--paper);color:var(--blue);font-weight:700;font-size:15px}
+.say.on{background:var(--blue);color:#fff}
+.next{margin-top:16px;min-height:48px;padding:10px 22px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;font-size:17px}
+.keys{margin:12px 0 0;color:var(--soft);font-size:13px}
+.exitrow{display:flex;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:2px dashed var(--rule)}
+.exit{min-height:44px;padding:8px 20px;border-radius:12px;border:2px solid var(--soft);background:transparent;color:var(--soft);font-weight:700;font-size:16px}
+.exit:hover{border-color:var(--red);color:var(--red)}
+</style>
+<section class="paper hidden" id="quiz" aria-live="polite">
+  <div class="top"><span class="tag" id="qtag"></span><span id="qnum"></span></div>
+  <div class="bar"><i id="qbar"></i></div>
+  <p class="q" id="qtext"></p>
+  <p class="hint" id="qhint"></p>
+  <form class="ans" id="form" autocomplete="off"><input id="inp" aria-label="Twoja odpowiedź" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Wpisz odpowiedź…"><button class="check" id="check">Sprawdź</button></form>
+  <div class="accents" id="acc"></div>
+  <div id="fb"></div>
+  <button class="next hidden" id="next">Dalej →</button>
+  <p class="keys">Enter sprawdza odpowiedź, a potem przechodzi dalej. Przyciski z literami wstawiają znaki z akcentami.</p>
+  <div class="exitrow"><button class="exit" id="exit" type="button">Wyjdź</button></div>
+</section>
+
+<style>
+.big{font-family:Fredoka,sans-serif;font-size:clamp(44px,9vw,64px);font-weight:600;color:var(--blue);line-height:1;margin:4px 0}
+.stars{font-size:34px;letter-spacing:4px;color:#f2b21b}
+.mist,.hard{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.mist li{background:var(--paper);border:2px solid var(--rule);border-radius:14px;padding:12px 14px;font-size:15.5px}
+.mist .mq{font-weight:700;font-size:16.5px}
+.mist .you{color:var(--bad)}.mist .cor{color:var(--ok);font-weight:700}
+</style>
+<section class="paper hidden" id="res">
+  <h2 id="rtitle"></h2>
+  <div class="big" id="rscore"></div>
+  <div class="stars" id="rstars" aria-hidden="true"></div>
+  <p id="rmsg"></p>
+  <ul class="mist" id="rlist"></ul>
+  <div class="row"><button class="go" id="again">Nowy test</button><button class="ghost hidden" id="redo">Powtórz błędne pytania</button><button class="ghost" id="back">Zmień ustawienia</button><button class="ghost" id="statsBtn2">Statystyki</button></div>
+</section>
+
+<style>
+#stats h3{font-family:Fredoka,sans-serif;font-size:20px;margin:22px 0 8px}
+.trow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 8em;gap:10px;align-items:center;padding:6px 0;font-size:15.5px}
+@media(max-width:600px){.trow{grid-template-columns:minmax(0,1fr) 7.5em}.trow .track{grid-column:1/-1;grid-row:2}}
+.track{height:14px;border-radius:99px;background:var(--rule2);overflow:hidden}
+.track i{display:block;height:100%;border-radius:99px}
+.pct{text-align:right;font-weight:700;white-space:nowrap}
+.hard{margin:0;gap:8px}
+.hard li{background:var(--paper);border:2px solid var(--rule);border-radius:12px;padding:10px 12px;font-size:15.5px;display:flex;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.hard .lab{font-weight:700}.hard .cnt{color:var(--bad);font-weight:700;white-space:nowrap}
+.hard .lw{flex-basis:100%;color:var(--soft);font-size:14px}
+.danger{border-color:var(--bad)!important;color:var(--bad)!important}
+</style>
+<section class="paper hidden" id="stats">
+  <h2>Statystyki</h2>
+  <p class="sub" id="stSrc"></p>
+  <div id="stBody"></div>
+  <div class="row"><button class="go" id="stPractice">Ćwicz najtrudniejsze</button><button class="ghost" id="stBack">Wróć</button><button class="ghost danger" id="stClear">Wyczyść statystyki</button></div>
+</section>
+
+</div>
+<script id="embedded" type="application/json"></script>
+<script>
+{
+// ================= narzędzia =================
+const $=id=>document.getElementById(id);
+const R=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>String(s).toLowerCase().replace(/[’‘`´]/g,"'").replace(/œ/g,"oe").replace(/æ/g,"ae").replace(/[.!?,…;:„”"«»“]/g," ").replace(/'\s+/g,"'").replace(/\s+/g," ").trim();
+const loose=s=>norm(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/['\s-]/g,"");
+const store={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const VIEWS=["home","setup","quiz","res","stats"];
+const show=id=>VIEWS.forEach(x=>$(x).classList.toggle("hidden",x!==id));
+
+// ================= wczytywanie testów =================
+let INDEX=[],T=null,cfg=null;
+const embedded=(()=>{try{const t=$("embedded").textContent.trim();return t?JSON.parse(t):null}catch(e){return null}})();
+async function loadIndex(){
+ if(embedded)return embedded.index;
+ const r=await fetch("tests/index.json",{cache:"no-cache"});if(!r.ok)throw new Error("index");return r.json();}
+async function loadTest(id){
+ if(embedded)return embedded.tests[id];
+ const r=await fetch(`tests/${id}.json`,{cache:"no-cache"});if(!r.ok)throw new Error(id);return r.json();}
+function renderHome(){
+ $("title").textContent="Testy szkolne";$("subtitle").textContent="Wybierz test. Za każdym razem inne pytania, a przy błędzie dowiesz się, dlaczego.";
+ $("homeLink").classList.add("hidden");
+ const ul=$("testList");ul.innerHTML="";
+ INDEX.forEach(t=>{const li=document.createElement("li"),b=document.createElement("button"),bt=document.createElement("b"),sp=document.createElement("span");
+  b.type="button";bt.textContent=t.title;sp.textContent=`${t.subtitle||""}${t.subtitle?" · ":""}${t.questions} pytań w pełnym teście`;b.append(bt,sp);b.onclick=()=>{location.hash=t.id};li.append(b);ul.append(li)});
+ if(!INDEX.length)ul.innerHTML='<li class="empty">Brak testów.</li>';
+ show("home");}
+async function route(){
+ const id=decodeURIComponent(location.hash.slice(1));
+ const meta=INDEX.find(t=>t.id===id);
+ if(!meta){if(INDEX.length===1&&!id){location.hash=INDEX[0].id;return}renderHome();return}
+ try{T=await loadTest(id)}catch(e){renderHome();$("testList").insertAdjacentHTML("afterbegin",'<li class="warn">Nie udało się wczytać testu.</li>');return}
+ openTest();}
+addEventListener("hashchange",route);
+(async()=>{try{INDEX=await loadIndex()}catch(e){$("testList").innerHTML='<li class="warn">Nie udało się wczytać listy testów.</li>';return}route()})();
+$("homeLink").onclick=()=>{location.hash="";renderHome()};
+
+// ================= ustawienia testu =================
+const quota=s=>cfg.count==="half"?Math.ceil(s.n/2):s.n;
+function openTest(){
+ document.title=T.title;$("title").textContent=T.title;$("subtitle").textContent=T.subtitle||"";
+ $("homeLink").classList.toggle("hidden",INDEX.length<2);
+ cfg=store.get("cfg:"+T.id)||{topics:T.sections.map(s=>s.id),count:"full",mode:"train"};
+ $("topics").innerHTML="";T.sections.forEach(s=>$("topics").append(chip("checkbox","topic",s.id,s.name,cfg.topics.includes(s.id))));
+ $("counts").innerHTML="";[["full","Pełny – jak test na kartce"],["half","Krótki – połowa"]].forEach(([v,l])=>$("counts").append(chip("radio","cnt",v,l,cfg.count===v)));
+ $("modes").innerHTML="";[["train","Trening – wyjaśnienia po każdym pytaniu"],["exam","Sprawdzian – ocena i omówienie na końcu"]].forEach(([v,l])=>$("modes").append(chip("radio","mode",v,l,(cfg.mode||"train")===v)));
+ $("acc").innerHTML="";(T.accents||[]).forEach(c=>{const b=document.createElement("button");b.type="button";b.dataset.c=c;b.textContent=c;$("acc").append(b)});
+ total();loadStats();show("setup");}
+function chip(type,name,value,label,checked){const l=document.createElement("label"),i=document.createElement("input"),s=document.createElement("span");l.className="chip";i.type=type;i.name=name;i.value=value;i.checked=checked;s.textContent=label;l.append(i,s);return l}
+function readCfg(){cfg.topics=[...$("topics").querySelectorAll("input:checked")].map(x=>x.value);cfg.count=($("counts").querySelector("input:checked")||{value:"full"}).value;cfg.mode=($("modes").querySelector("input:checked")||{value:"train"}).value}
+function total(){readCfg();const sel=T.sections.filter(s=>cfg.topics.includes(s.id));$("total").textContent=sel.length?`Razem ${sel.reduce((a,s)=>a+quota(s),0)} pytań: `+sel.map(s=>`${s.name} ${quota(s)}`).join(", ")+". To, co sprawiało problem, losuje się częściej (w treningu).":""}
+$("setup").addEventListener("change",total);
+
+// ================= losowanie =================
+// waga: nowe = 1, częste błędy do 5, ostatnio źle +2, opanowane (3 dobrze z rzędu) o połowę rzadziej
+function learnW(sk){if(exam)return 1;const it=ST.items[sk];if(!it||!(it.r+it.w))return 1;let w=1+4*it.w/(it.r+it.w);if(it.w>0&&!it.s)w+=2;if((it.s||0)>=3)w=Math.max(.4,w*.5);return w}
+function build(){
+ const out=[];
+ for(const s of T.sections.filter(s=>cfg.topics.includes(s.id))){
+  const n=Math.min(quota(s),s.items.length),used=new Set(),cnt={};
+  for(let k=0;k<n;k++){
+   const pool=s.items.filter(it=>!used.has(it.id));
+   const ws=pool.map(it=>(it.wt||1)*learnW(it.sk||it.id)/(1+(cnt[it.sk||it.id]||0)*1.5));
+   let r=Math.random()*ws.reduce((a,b)=>a+b,0),pick=pool[pool.length-1];
+   for(let j=0;j<pool.length;j++){r-=ws[j];if(r<=0){pick=pool[j];break}}
+   used.add(pick.id);cnt[pick.sk||pick.id]=(cnt[pick.sk||pick.id]||0)+1;out.push({...pick,sec:s.id,secName:s.name});}}
+ return out;}
+
+// ================= ocenianie =================
+function grade(q,raw){
+ const t0=norm(raw);if(!t0)return{ok:false,why:"Nic nie zostało wpisane."};
+ const t=q.strip?t0.replace(new RegExp(q.strip),""):t0,cands=q.a.map(norm);
+ if(cands.includes(t)||cands.includes(t0))return{ok:true};
+ const m=q.m||[];
+ const d=m.find(([x])=>norm(x)===t||norm(x)===t0);if(d)return{ok:false,why:d[1]};
+ if(q.a.some(a=>loose(a)===loose(t)||loose(a)===loose(t0)))return{ok:false,near:true,why:"Prawie dobrze! Sprawdź akcenty i apostrofy."};
+ const d2=m.find(([x])=>loose(x)===loose(t));if(d2)return{ok:false,why:d2[1]};
+ const w=" "+t+" ";for(const c of q.c||[]){const hit=new RegExp(c.re).test(w);if(c.not?!hit:hit)return{ok:false,why:c.why}}
+ return{ok:false,why:q.rule||""};}
+
+// ================= wymowa =================
+let ttsP=null;const getTts=()=>ttsP||(ttsP=Promise.resolve(window.claude&&window.claude.use?window.claude.use("tts"):null).catch(()=>null));
+const sayText=q=>(q.say||(q.q.includes("___")?q.q.replace("___",q.a[0]):q.a[0])).replace(/[♥✗„”]/g,"").replace(/'\s+/g,"'").replace(/\s+/g," ").trim();
+async function speak(text,btn){btn.classList.add("on");
+ try{const t=await getTts();
+  if(t){try{await t.speak(text,{language:T.lang});return}catch(e){}}
+  if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(text);u.lang=T.lang;u.rate=.9;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith(T.lang.slice(0,2).toLowerCase()));if(v)u.voice=v;speechSynthesis.cancel();
+   await new Promise(r=>{u.onend=r;u.onerror=r;speechSynthesis.speak(u)})}
+ }catch(e){}finally{btn.classList.remove("on")}}
+const SPK='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Posłuchaj</span>';
+
+// ================= przebieg testu =================
+let qs=[],i=0,score=0,wrong=[],answered=false,exam=false;
+function start(list,ex){exam=!!ex;qs=list;i=0;score=0;wrong=[];if(!qs.length)return;show("quiz");render();$("quiz").scrollIntoView({block:"start",behavior:"smooth"})}
+function render(){
+ const q=qs[i];answered=false;
+ $("qtag").textContent=(exam?"Sprawdzian · ":"")+q.secName;$("check").textContent=exam?"Zatwierdź":"Sprawdź";
+ $("qnum").textContent=`Pytanie ${i+1} z ${qs.length}`;$("qbar").style.width=(i/qs.length*100)+"%";
+ $("qtext").textContent=q.q;$("qhint").textContent=q.hint||"";
+ const inp=$("inp");inp.value="";inp.className="";inp.disabled=false;$("check").disabled=false;
+ $("fb").innerHTML="";$("next").classList.add("hidden");inp.focus({preventScroll:true});}
+function check(){
+ if(answered)return next();
+ const q=qs[i],raw=$("inp").value,inp=$("inp");
+ if(!raw.trim()){inp.focus();return}
+ const g=grade(q,raw);answered=true;rec(q,g.ok,raw.trim());
+ if(exam){if(g.ok)score++;else wrong.push({q,you:raw.trim(),why:g.why});next();return}
+ inp.disabled=true;$("check").disabled=true;inp.className=g.ok?"ok":"bad";
+ const fb=document.createElement("div"),st=document.createElement("strong"),p=document.createElement("div");
+ fb.className="fb "+(g.ok?"ok":"bad");fb.append(st,p);
+ if(g.ok){score++;st.textContent=R(["Brawo!","Świetnie!","Super, dobrze!","Tak jest!"]);p.textContent=(q.good||q.rule||"")+(q.a[0]===raw.trim()?"":" Poprawny zapis: "+q.a[0]);}
+ else{st.textContent=g.near?"Prawie!":"Niestety, to nie to.";p.textContent=g.why;const c=document.createElement("div");c.className="cor";c.textContent="Poprawnie: "+q.a[0];fb.append(c);wrong.push({q,you:raw.trim(),why:g.why})}
+ if(T.lang){const sb=document.createElement("button"),txt=sayText(q);sb.type="button";sb.className="say";sb.innerHTML=SPK;sb.title=txt;sb.onclick=()=>speak(txt,sb);fb.append(sb)}
+ $("fb").appendChild(fb);
+ const nx=$("next");nx.textContent=i+1<qs.length?"Dalej →":"Zobacz wynik";nx.classList.remove("hidden");nx.focus({preventScroll:true});}
+function next(){if(!answered)return;i++;if(i<qs.length)render();else results()}
+function results(){
+ addSession(score,qs.length);
+ const pct=Math.round(score/qs.length*100),st=pct>=95?3:pct>=75?2:pct>=50?1:0;
+ $("rtitle").textContent=exam?"Wynik sprawdzianu":pct===100?"Bez ani jednego błędu!":"Twój wynik";
+ $("rscore").textContent=`${score} / ${qs.length}`;$("rstars").textContent="★".repeat(st)+"☆".repeat(3-st);
+ if(exam){const g=(T.grading||[]).find(([p])=>pct>=p);$("rmsg").textContent=(g?`Ocena: ${g[1]}.`:`${pct}%.`)+(wrong.length?" Poniżej omówienie błędów.":" Bez żadnego błędu!")}
+ else $("rmsg").textContent=pct===100?"Jesteś gotowy na sprawdzian!":pct>=75?"Bardzo dobrze! Przejrzyj błędy poniżej i spróbuj jeszcze raz.":pct>=50?"Nieźle! Przeczytaj wyjaśnienia błędów i powtórz je.":"Spokojnie, przeczytaj wyjaśnienia i spróbuj jeszcze raz.";
+ $("rlist").innerHTML="";
+ wrong.forEach(w=>{const li=document.createElement("li"),add=(cls,t)=>{const d=document.createElement("div");d.className=cls;d.textContent=t;li.appendChild(d)};
+  add("mq",w.q.q);add("you","Twoja odpowiedź: "+w.you);add("cor","Poprawnie: "+w.q.a[0]);add("",w.why);$("rlist").appendChild(li)});
+ $("redo").classList.toggle("hidden",!wrong.length);show("res");$("res").scrollIntoView({block:"start",behavior:"smooth"});}
+
+$("start").onclick=()=>{readCfg();if(!cfg.topics.length){$("warn").classList.remove("hidden");return}
+ $("warn").classList.add("hidden");store.set("cfg:"+T.id,cfg);exam=cfg.mode==="exam";start(build(),exam)};
+$("form").addEventListener("submit",e=>{e.preventDefault();check()});
+$("next").onclick=next;
+$("acc").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||answered)return;const inp=$("inp"),s=inp.selectionStart??inp.value.length,en=inp.selectionEnd??s;inp.value=inp.value.slice(0,s)+b.dataset.c+inp.value.slice(en);inp.focus();inp.setSelectionRange(s+b.dataset.c.length,s+b.dataset.c.length)});
+$("again").onclick=()=>{exam=cfg.mode==="exam";start(build(),exam)};
+$("redo").onclick=()=>start(shuffle(wrong.map(w=>w.q)),false);
+$("back").onclick=()=>show("setup");
+$("exit").onclick=()=>{const done=i+(answered?1:0);if(!done){show("setup");return}qs=qs.slice(0,done);results()};
+
+// ================= statystyki =================
+// Zapis: konto Claude (db, prywatnie dla każdej osoby) albo, poza claude.ai, pamięć przeglądarki.
+let ST={items:{},hist:[]},ref=null,saving=false,dirty=false,saveT=null,dbp=null;
+const lkey=()=>"stats:"+T.id;
+const getDb=()=>dbp||(dbp=(async()=>{try{if(!window.claude||!window.claude.use)return null;const [d,u]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);if(!d||!u)return null;const id=await u.id();return id?{d,id}:null}catch(e){return null}})());
+function merge(a,b){const out={items:{...(a.items||{})},hist:[...(a.hist||[])]};
+ for(const[k,v]of Object.entries(b.items||{})){const o=out.items[k];if(!o||(v.r+v.w)>(o.r+o.w))out.items[k]=v}
+ const seen=new Set(out.hist.map(h=>h.d+h.s+h.n));for(const h of b.hist||[])if(!seen.has(h.d+h.s+h.n))out.hist.push(h);
+ out.hist.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);out.hist=out.hist.slice(-30);return out}
+async function loadStats(){
+ const tid=T.id;ref=null;const s=store.get(lkey());ST=s&&s.items?{items:s.items,hist:s.hist||[]}:{items:{},hist:[]};srcNote();
+ const c=await getDb();if(!c||!T||T.id!==tid){srcNote();return}
+ try{const r=c.d.doc(`data/users/${c.id}/stats-${tid}`),snap=await r.get();if(!T||T.id!==tid)return;ref=r;
+  const hadLocal=Object.keys(ST.items).length>0;
+  if(snap.exists)ST=merge(JSON.parse(JSON.stringify(snap.data())),ST);
+  if(hadLocal)persist();else store.set(lkey(),ST);
+ }catch(e){ref=null}
+ srcNote();if(!$("stats").classList.contains("hidden"))renderStats();}
+const srcNote=()=>{$("stSrc").textContent=ref?"Wyniki zapisują się na koncie Claude, na którym otwarto tę stronę, i są widoczne na każdym urządzeniu z tym kontem.":"Wyniki zapisują się tylko w tej przeglądarce."};
+function persist(){store.set(lkey(),ST);if(!ref)return;dirty=true;clearTimeout(saveT);saveT=setTimeout(flush,1200)}
+async function flush(){if(!ref||saving||!dirty)return;saving=true;dirty=false;
+ try{await ref.set(JSON.parse(JSON.stringify(ST)))}catch(e){const c=e&&e.code;if(c&&c!=="unavailable"&&c!=="resource_exhausted"){ref=null;srcNote()}else dirty=true}
+ saving=false;if(dirty&&ref)saveT=setTimeout(flush,3000)}
+addEventListener("pagehide",()=>{if(dirty)flush()});
+function rec(q,ok,you){const k=q.sk||q.id;const it=ST.items[k]||(ST.items[k]={l:q.sl||q.q,t:q.secName,tid:q.sec,r:0,w:0,lw:"",s:0});it.l=q.sl||q.q;it.t=q.secName;it.tid=q.sec;
+ if(ok){it.r++;it.s=(it.s||0)+1}else{it.w++;it.lw=you;it.s=0}persist()}
+function addSession(s,n){if(!n)return;const d=new Date(),p=x=>String(x).padStart(2,"0");ST.hist.push({d:`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`,s,n,e:exam?1:0});ST.hist=ST.hist.slice(-30);persist()}
+const hardList=()=>Object.entries(ST.items).filter(([,v])=>v.w>0).sort((a,b)=>(b[1].w/(b[1].r+b[1].w))-(a[1].w/(a[1].r+a[1].w))||b[1].w-a[1].w);
+function renderStats(){
+ srcNote();const items=Object.values(ST.items),b=$("stBody");b.innerHTML="";
+ const h=(tag,txt,cls)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+ if(!items.length){b.append(h("p","Nie ma jeszcze wyników. Zrób test, a tutaj pojawi się, co idzie dobrze, a co trzeba powtórzyć.","empty"));$("stPractice").classList.add("hidden");return}
+ const by={};for(const it of items){const t=by[it.t]||(by[it.t]={r:0,w:0});t.r+=it.r;t.w+=it.w}
+ b.append(h("h3","Działy – procent dobrych odpowiedzi"));
+ Object.entries(by).sort((x,y)=>x[1].r/(x[1].r+x[1].w)-y[1].r/(y[1].r+y[1].w)).forEach(([name,t])=>{const n=t.r+t.w,p=Math.round(t.r/n*100);
+  const row=h("div",null,"trow"),tr=h("div",null,"track"),i=document.createElement("i");i.style.width=p+"%";i.style.background=p>=80?"var(--ok)":p>=50?"#f2b21b":"var(--bad)";tr.append(i);
+  row.append(h("span",name),tr,h("span",`${p}% (${t.r}/${n})`,"pct"));b.append(row)});
+ const hard=hardList().slice(0,15);b.append(h("h3","Najwięcej problemów"));
+ if(!hard.length)b.append(h("p","Na razie bez błędów. Brawo!","empty"));
+ else{const ul=h("ul",null,"hard");hard.forEach(([,x])=>{const li=document.createElement("li");li.append(h("span",x.l,"lab"),h("span",`błędy: ${x.w} z ${x.r+x.w}`,"cnt"));if(x.lw)li.append(h("span",`Ostatnio wpisane: ${x.lw}`,"lw"));ul.append(li)});b.append(ul)}
+ if(ST.hist.length){b.append(h("h3","Ostatnie testy"));const ul=h("ul",null,"hard");ST.hist.slice(-8).reverse().forEach(s=>{const li=document.createElement("li");li.append(h("span",s.d+(s.e?" · sprawdzian":"")),h("span",`${s.s} / ${s.n} (${Math.round(s.s/s.n*100)}%)`,"lab"));ul.append(li)});b.append(ul)}
+ $("stPractice").classList.toggle("hidden",!hard.length);}
+function practiceHard(){const list=[];
+ for(const[k,v]of hardList().slice(0,15)){const s=T.sections.find(s=>s.id===v.tid);if(!s)continue;const c=s.items.filter(it=>(it.sk||it.id)===k);if(c.length){const it=R(c);list.push({...it,sec:s.id,secName:s.name})}}
+ if(list.length)start(shuffle(list),false)}
+const openStats=()=>{renderStats();show("stats");$("stats").scrollIntoView({block:"start",behavior:"smooth"})};
+$("statsBtn").onclick=openStats;$("statsBtn2").onclick=openStats;$("stBack").onclick=()=>show("setup");$("stPractice").onclick=practiceHard;
+let clr=0;$("stClear").onclick=()=>{const b=$("stClear");
+ if(!clr){clr=1;b.textContent="Na pewno? Kliknij jeszcze raz";setTimeout(()=>{clr=0;b.textContent="Wyczyść statystyki"},4000);return}
+ clr=0;b.textContent="Wyczyść statystyki";ST={items:{},hist:[]};persist();renderStats()};
+}
+</script>
+</body>
+</html>

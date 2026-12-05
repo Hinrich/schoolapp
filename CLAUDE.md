@@ -1,0 +1,48 @@
+# Testy szkolne – instrukcje dla Claude
+
+Interaktywne testy do nauki dla dziecka (ok. 10 lat, szkoła podstawowa, Polska). Jedna strona (`app/index.html`) obsługuje wszystkie testy; testy to same dane w `content/`.
+
+## Najczęstsze zadanie: nowy test z podręcznika
+
+Użytkownik zwykle przysyła zdjęcia stron podręcznika i mówi, które ćwiczenia/tematy obejmuje sprawdzian.
+
+1. Ustal zakres z użytkownikiem (które strony, ćwiczenia, działy). Nie dodawaj materiału spoza zakresu.
+2. Utwórz `content/<id>.mjs` (albo `.json`) według `FORMAT.md`. Wzór: `content/fr-cantine.mjs`.
+   - Działy odpowiadają tematom sprawdzianu; `n` = liczba pytań z działu w pełnym teście (zwykle tyle, ile w teście do druku).
+   - Pytania tylko z wpisywaniem odpowiedzi. Słówka: z polskiego na język obcy (nie odwrotnie).
+   - Każde pytanie: polecenie w `hint`, przewidziane typowe błędy w `m` z wyjaśnieniem, `good` (dlaczego dobrze), `rule`, `sk`/`sl` do statystyk.
+   - Wyjaśnienia po polsku, krótko, prostym językiem dla 10-latka; podawaj regułę i poprawną formę.
+   - Gdzie pasują, używaj pomocników z `tools/lib.mjs` (`vocab`, `conj`, `phrases`).
+3. `node build.mjs` – buduje `docs/` (strona + `docs/testy-offline.html`).
+4. `node tools/check.mjs` – musi zakończyć się „OK”. Napraw każdy zgłoszony problem.
+5. Commit i push (GitHub Pages serwuje folder `docs/`).
+
+## Jak działa apka (`app/index.html`)
+
+Jeden plik HTML (CSS + JS w środku, bez bibliotek). Wczytuje `tests/index.json` i `tests/<id>.json`; w wersji offline dane są wklejone w `<script id="embedded">` przez `build.mjs`.
+
+- **Widoki:** lista testów → ustawienia → pytanie → wynik → statystyki. Wybrany test jest w adresie jako `#<id>`; przy jednym teście lista jest pomijana.
+- **Ustawienia (per test, w localStorage `cfg:<id>`):** działy do wyboru; długość „pełny” (`n` z każdego działu) albo „krótki” (połowa); tryb.
+- **Tryb Trening:** po każdej odpowiedzi wyjaśnienie – przy dobrej `good`, przy złej powód + „Poprawnie: a[0]”; przycisk „Posłuchaj”; „Dalej”.
+- **Tryb Sprawdzian:** bez informacji w trakcie (przycisk „Zatwierdź”), losowanie bez wag; na końcu ocena wg `grading` (pierwszy próg, który wynik osiąga) i omówienie błędów.
+- **Sprawdzanie odpowiedzi:** funkcja `grade()` – kolejność opisana w `FORMAT.md`. Brak akcentów = „Prawie!”, liczone jako błąd. `tools/check.mjs` wycina `norm`, `loose` i `grade` z `app/index.html` – przy zmianie tych funkcji zachowaj ich sygnatury i ostatnią linię `grade` (`return{ok:false,why:q.rule||""};}`), bo check szuka jej wyrażeniem regularnym.
+- **Losowanie w treningu:** z każdego działu `n` pytań bez powtórzeń `id`. Waga pytania = `wt` × waga nauki klucza `sk`: nowe 1; z błędami `1 + 4 × (błędy / odpowiedzi)`; ostatnio źle +2; 3+ dobrze z rzędu → połowa (min. 0,4). Ten sam `sk` w jednym teście jest dodatkowo karany (÷(1 + 1,5 × liczba wystąpień)), żeby jedna reguła nie zdominowała działu.
+- **Wyjdź:** kończy test i pokazuje wynik z pytań, na które już odpowiedziano.
+- **Wynik:** punkty, gwiazdki (≥95% / ≥75% / ≥50%), lista błędów; „Powtórz błędne pytania” (zawsze w trybie trening), „Nowy test”.
+- **Statystyki (per test):** dla każdego `sk`: dobre `r`, złe `w`, seria dobrych `s`, ostatnia zła odpowiedź `lw`, etykieta `sl`, dział; oraz historia 30 ostatnich testów. Widok: procent per dział, 15 najtrudniejszych (najwyższy odsetek błędów), ostatnie testy, „Ćwicz najtrudniejsze”, „Wyczyść statystyki” (podwójne kliknięcie).
+- **Zapis statystyk:** zawsze localStorage `stats:<id>`. Na claude.ai dodatkowo konto Claude: capability `db`, dokument prywatny `data/users/<userId>/stats-<id>` (scalany z lokalnym przy wczytaniu, zapis z opóźnieniem ~1 s). Poza claude.ai (`window.claude` brak) – tylko localStorage.
+- **Wymowa („Posłuchaj”):** czyta `say`, albo pytanie z luką `___` uzupełnioną o `a[0]`, albo `a[0]`. Na claude.ai capability `tts` z `language: lang` testu; inaczej `speechSynthesis` przeglądarki z głosem w języku testu.
+- **Przyciski znaków:** z `accents` testu, wstawiają znak w miejscu kursora.
+
+## Publikacja
+
+- **GitHub Pages:** Settings → Pages → branch `main`, folder `/docs`.
+- **Offline:** `docs/testy-offline.html` (jeden plik ze wszystkimi testami).
+- **claude.ai (artifact):** opublikuj pliki `docs/index.html` (jako `index.html`), `docs/tests/index.json` i każdy `docs/tests/<id>.json` (jako `tests/...`), a potem zadeklaruj capabilities `{"db": {}, "user": {}, "tts": {}}`. Istniejąca strona „Testy szkolne”: https://claude.ai/artifact/XyFGgCuDC3JdqaYkBwyZLF
+
+## Zasady
+
+- **Nie zmieniaj `app/index.html` przy dodawaniu testu.** Zmiany w silniku tylko na wyraźną prośbę; wtedy po zmianie zbuduj i sprawdź wszystkie testy.
+- Nie edytuj ręcznie plików w `docs/` – są generowane.
+- Statystyki dziecka nie są w repo (zapisują się w przeglądarce albo na koncie Claude), więc zmiana `id` testu albo `sk` pytań zeruje ich historię – nie zmieniaj ich bez potrzeby.
+- Komunikacja z użytkownikiem po polsku, zwięźle.
