@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>Testy szkolne</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
@@ -343,6 +343,12 @@ $("start").onclick=()=>{readCfg();if(!cfg.topics.length){$("warn").classList.rem
  $("warn").classList.add("hidden");store.set("cfg:"+T.id,cfg);exam=cfg.mode==="exam";start(build(),exam)};
 $("form").addEventListener("submit",e=>{e.preventDefault();check()});
 $("next").onclick=next;
+// Klawiatura na telefonie: przewiń tak, by pole (i pytanie z akcentami) było nad klawiaturą
+function keepInView(){const v=window.visualViewport,el=document.activeElement;if(!v||!el||el.tagName!=="INPUT")return;
+ const top=v.offsetTop+8,bot=v.offsetTop+v.height-8,r=el.getBoundingClientRect(),q=el.id==="inp";
+ const hi=(q?$("qtext"):el).getBoundingClientRect().top,lo=(q?$("acc"):el).getBoundingClientRect().bottom;
+ let d=0;if(lo>bot)d=Math.min(lo-bot,hi-top);if(r.bottom-d>bot)d=r.bottom-bot;if(r.top-d<top)d=r.top-top;if(Math.abs(d)>1)window.scrollBy(0,d)}
+{let t;const later=ms=>{clearTimeout(t);t=setTimeout(keepInView,ms)};document.addEventListener("focusin",()=>later(350));if(window.visualViewport)visualViewport.addEventListener("resize",()=>later(60))}
 $("acc").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||answered)return;const inp=$("inp"),s=inp.selectionStart??inp.value.length,en=inp.selectionEnd??s;inp.value=inp.value.slice(0,s)+b.dataset.c+inp.value.slice(en);inp.focus();inp.setSelectionRange(s+b.dataset.c.length,s+b.dataset.c.length)});
 $("again").onclick=()=>{exam=cfg.mode==="exam";start(build(),exam)};
 $("redo").onclick=()=>start(shuffle(wrong.map(w=>w.q)),false);
