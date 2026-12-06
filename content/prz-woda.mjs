@@ -218,7 +218,7 @@ export default {
   lang: "pl-PL",
   accents: [],
   cardDirs: ["pojęcie → wyjaśnienie", "wyjaśnienie → pojęcie"],
-  grading: [[90,"celujący (6)"],[75,"bardzo dobry (5)"],[60,"dobry (4)"],[45,"dostateczny (3)"],[30,"dopuszczający (2)"],[0,"niedostateczny (1)"]],
+  grading: [[95,"celujący (6)"],[85,"bardzo dobry (5)"],[75,"dobry (4)"],[50,"dostateczny (3)"],[30,"dopuszczający (2)"],[0,"niedostateczny (1)"]],
   sections: [
     { id:"stany", name:"Stany skupienia", n:5, cards:K1, lesson:L1, items:S1 },
     { id:"przem", name:"Przemiany wody", n:6, cards:K2, lesson:L2, items:S2 },

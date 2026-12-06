@@ -171,7 +171,7 @@ export default {
   subtitle: "Przedmioty, jedzenie, du/de la/des, przeczenie, odmiana, co lubię",
   lang: "fr-FR",
   accents: ["é","è","ê","à","â","ç","œ","'"],
-  grading: [[90,"celujący (6)"],[75,"bardzo dobry (5)"],[60,"dobry (4)"],[45,"dostateczny (3)"],[30,"dopuszczający (2)"],[0,"niedostateczny (1)"]],
+  grading: [[95,"celujący (6)"],[85,"bardzo dobry (5)"],[75,"dobry (4)"],[50,"dostateczny (3)"],[30,"dopuszczający (2)"],[0,"niedostateczny (1)"]],
   sections: [
     { id:"subj", name:"Przedmioty", n:6, cards:true, items: vocab(SUBJ, { prefix:"vs", articles:ARTICLES, hint:vhint }) },
     { id:"food", name:"Jedzenie", n:8, cards:true, items: vocab(FOOD, { prefix:"vf", articles:ARTICLES, hint:vhint }) },

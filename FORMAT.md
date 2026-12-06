@@ -18,7 +18,7 @@ Silnika (`app/index.html`) nie trzeba zmieniać, żeby dodać test.
   "order": 2,                       // opcjonalnie: kolejność na liście
   "accents": ["'"],                 // przyciski ze znakami pod polem odpowiedzi
   "cardDirs": ["pojęcie → wyjaśnienie", "wyjaśnienie → pojęcie"], // opcjonalnie: nazwy kierunków fiszek (domyślnie „polski → język”)
-  "grading": [[90,"celujący (6)"],[75,"bardzo dobry (5)"],[60,"dobry (4)"],[45,"dostateczny (3)"],[30,"dopuszczający (2)"],[0,"niedostateczny (1)"]],
+  "grading": [[95,"celujący (6)"],[85,"bardzo dobry (5)"],[75,"dobry (4)"],[50,"dostateczny (3)"],[30,"dopuszczający (2)"],[0,"niedostateczny (1)"]],
   "sections": [ ... ]
 }
 ```

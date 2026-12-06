@@ -281,7 +281,7 @@ const VIEWS=["home","setup","quiz","cards","lesson","res","stats","login"];
 const FIREBASE={apiKey:"AIzaSyDtSfIAYF6a4MtZotoGi0IOALvPcNtddOc",authDomain:"schoolapp-68048.firebaseapp.com",projectId:"schoolapp-68048",storageBucket:"schoolapp-68048.firebasestorage.app",messagingSenderId:"158859444503",appId:"1:158859444503:web:d2919888eb5a3a7ce7b752"};
 // Wersja = czas zbudowania (build.mjs wpisuje ją w miejsce __VER__ i zapisuje docs/version.json).
 // Strona porównuje swoją wersję z version.json; nowsza → pasek „Odśwież” (wczytuje stronę z ?v=…, z pominięciem pamięci przeglądarki).
-const VER="2026-12-06 15:20:25";
+const VER="2026-12-06 15:50:57";
 {const ok=!VER.startsWith("__");$("ver").textContent=ok?"Wersja z "+VER.slice(8,10)+"."+VER.slice(5,7)+"."+VER.slice(0,4)+", "+VER.slice(11,16):"Wersja robocza";
  let nv=null;const check=async()=>{if(!ok||!/^https?:$/.test(location.protocol))return;try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=(await r.json()).v;if(v&&v>VER){nv=v;$("newver").classList.remove("hidden")}}catch(e){}};
  $("newverGo").onclick=()=>{if(typeof flush==="function")try{flush()}catch(e){}location.replace(location.pathname+"?v="+encodeURIComponent(nv||Date.now())+location.hash)};

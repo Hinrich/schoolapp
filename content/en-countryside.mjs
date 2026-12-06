@@ -195,7 +195,7 @@ export default {
   subtitle: "Przyroda, przymiotniki, present continuous, Shall I…?, miasto i wieś",
   lang: "en-GB",
   accents: [],
-  grading: [[90,"celujący (6)"],[75,"bardzo dobry (5)"],[60,"dobry (4)"],[45,"dostateczny (3)"],[30,"dopuszczający (2)"],[0,"niedostateczny (1)"]],
+  grading: [[95,"celujący (6)"],[85,"bardzo dobry (5)"],[75,"dobry (4)"],[50,"dostateczny (3)"],[30,"dopuszczający (2)"],[0,"niedostateczny (1)"]],
   sections: [
     { id:"nature", name:"Przyroda", n:8, cards:true, items: words(NATURE, "vn", "Napisz po angielsku.") },
     { id:"adj", name:"Przymiotniki", n:8, cards:true, items: words(ADJ, "va", "Napisz po angielsku.") },
