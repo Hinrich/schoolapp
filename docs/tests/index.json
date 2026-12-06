@@ -7,6 +7,13 @@
   "questions": 42
  },
  {
+  "id": "prz-woda",
+  "title": "Przyroda – W wodzie",
+  "subtitle": "Stany skupienia, przemiany wody, rzeki",
+  "lang": "pl-PL",
+  "questions": 32
+ },
+ {
   "id": "fr-cantine",
   "title": "Francuski – À l'école, à la cantine",
   "subtitle": "Przedmioty, jedzenie, du/de la/des, przeczenie, odmiana, co lubię",

@@ -66,6 +66,7 @@ background-image:linear-gradient(90deg,transparent 40px,var(--red) 40px,var(--re
 </style>
 <style>
 .newver{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;border-radius:14px;background:var(--okbg);border:2px solid var(--ok);font-weight:700}
+.resume{margin:0 0 16px;padding:12px 14px;border-radius:14px;background:var(--okbg);border:2px solid var(--ok)}.resume p{margin:0 0 4px;font-weight:700}.resume .row{margin-top:8px}
 .newver button{min-height:44px;padding:8px 18px;border:0;border-radius:12px;background:var(--ok);color:#fff;font-weight:700}
 .ver{margin:18px 0 0;text-align:center;color:var(--soft);font-size:13px}
 </style>
@@ -76,10 +77,11 @@ background-image:linear-gradient(90deg,transparent 40px,var(--red) 40px,var(--re
 </section>
 
 <section class="paper hidden" id="setup">
+  <div class="resume hidden" id="resume"><p id="resumeTxt"></p><div class="row"><button class="go" id="resumeGo" type="button">Kontynuuj</button><button class="ghost" id="resumeNo" type="button">Zacznij od nowa</button></div></div>
   <h2>Co dziś ćwiczymy?</h2>
   <div class="lbl">Tryb</div>
   <div class="chips" id="modes"></div>
-  <div id="lesBox" class="hidden"><div class="lbl">Lekcje z gramatyki</div>
+  <div id="lesBox" class="hidden"><div class="lbl">Lekcje</div>
   <div class="lessons" id="lessons"></div></div>
   <div class="lbl" id="topLbl">Tematy</div>
   <div class="chips" id="topics"></div>
@@ -103,6 +105,12 @@ background-image:linear-gradient(90deg,transparent 40px,var(--red) 40px,var(--re
 .ans input.ok{border-color:var(--ok);background:var(--okbg)}.ans input.bad{border-color:var(--bad);background:var(--badbg)}
 .check{min-height:54px;padding:10px 22px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-weight:700;font-size:17px}
 .accents{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.choices{display:grid;gap:10px;margin-top:4px}
+.choices button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;border-radius:14px;border:2px solid var(--rule);background:var(--paper);text-align:left;font-size:18px;font-weight:600}
+.choices button:hover:not(:disabled){border-color:var(--blue)}
+.choices button i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--rule2);color:var(--blue);font-style:normal;font-size:15px;font-weight:700}
+.choices button:disabled{cursor:default;opacity:1;color:var(--ink)}
+.choices button.ok{border-color:var(--ok);background:var(--okbg)}.choices button.bad{border-color:var(--bad);background:var(--badbg)}
 .accents button{min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--rule);background:var(--paper);font-size:19px;font-weight:700}
 .accents button:hover{border-color:var(--blue)}
 .fb{margin-top:16px;padding:14px 16px;border-radius:14px;font-size:16.5px}
@@ -125,9 +133,10 @@ background-image:linear-gradient(90deg,transparent 40px,var(--red) 40px,var(--re
   <p class="hint" id="qhint"></p>
   <form class="ans" id="form" autocomplete="off"><input id="inp" aria-label="Twoja odpowiedź" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Wpisz odpowiedź…"><button class="check" id="check">Sprawdź</button></form>
   <div class="accents" id="acc"></div>
+  <div class="choices hidden" id="choices"></div>
   <div id="fb"></div>
   <button class="next hidden" id="next">Dalej →</button>
-  <p class="keys">Enter sprawdza odpowiedź, a potem przechodzi dalej. Przyciski z literami wstawiają znaki z akcentami.</p>
+  <p class="keys" id="qkeys"></p>
   <div class="exitrow"><button class="exit" id="exit" type="button">Wyjdź</button></div>
 </section>
 
@@ -317,9 +326,9 @@ function openTest(){
  const hasCards=T.sections.some(s=>s.cards),hasLes=T.sections.some(s=>s.lesson);if(cfg.mode==="cards"&&!hasCards&&!hasLes)cfg.mode="train";
  $("modes").innerHTML="";[["train","Trening – wyjaśnienia po każdym pytaniu"],["exam","Sprawdzian – ocena i omówienie na końcu"],...(hasCards||hasLes?[["cards","Nauka – fiszki i lekcje"]]:[])].forEach(([v,l])=>$("modes").append(chip("radio","mode",v,l,(cfg.mode||"train")===v)));
  $("lessons").innerHTML="";T.sections.filter(s=>s.lesson).forEach(s=>{const b=document.createElement("button");b.type="button";b.textContent="📖 "+s.name;b.onclick=()=>openLesson(s.id,"setup");$("lessons").append(b)});
- const ln=langName();$("dirs").innerHTML="";[["pl",`polski → ${ln}`],["fx",`${ln} → polski`]].forEach(([v,l])=>$("dirs").append(chip("radio","dir",v,l,(cfg.dir||"pl")===v)));
+ const ln=langName(),cd=T.cardDirs||[`polski → ${ln}`,`${ln} → polski`];$("dirs").innerHTML="";[["pl",cd[0]],["fx",cd[1]]].forEach(([v,l])=>$("dirs").append(chip("radio","dir",v,l,(cfg.dir||"pl")===v)));
  $("acc").innerHTML="";(T.accents||[]).forEach(c=>{const b=document.createElement("button");b.type="button";b.dataset.c=c;b.textContent=c;$("acc").append(b)});
- total();loadStats();show("setup");}
+ total();loadStats();showResume();show("setup");}
 function chip(type,name,value,label,checked){const l=document.createElement("label"),i=document.createElement("input"),s=document.createElement("span");l.className="chip";i.type=type;i.name=name;i.value=value;i.checked=checked;s.textContent=label;l.append(i,s);return l}
 function readCfg(){cfg.topics=[...$("topics").querySelectorAll("input:checked")].map(x=>x.value);cfg.mode=($("modes").querySelector("input:checked")||{value:"train"}).value;cfg.dir=($("dirs").querySelector("input:checked")||{value:"pl"}).value}
 function total(){readCfg();
@@ -387,32 +396,50 @@ const SPK='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><p
 const REP=2,REP_GAP=3;
 let qs=[],i=0,score=0,wrong=[],answered=false,exam=false;
 const firstOnly=()=>qs.filter(q=>!q.rep);
-function start(list,ex){exam=!!ex;examPred=exam?predict().pct:null;qs=list;i=0;score=0;wrong=[];if(!qs.length)return;show("quiz");render();$("quiz").scrollIntoView({block:"start",behavior:"smooth"})}
+// Niedokończony test/sprawdzian zapisuje się w localStorage run:<id> po każdym pytaniu,
+// żeby po przypadkowym wyjściu (zamknięcie karty, odświeżenie, powrót) można było kontynuować. RUN_DAYS = ważność.
+const RUN_DAYS=7,runKey=()=>"run:"+T.id;
+function saveRun(){const pos=i+(answered?1:0);if(pos>=qs.length||!firstOnly().length){clearRun();return}store.set(runKey(),{qs,i:pos,score,wrong,exam,examPred,t:Date.now()})}
+function clearRun(){try{localStorage.removeItem(runKey())}catch(e){}}
+function getRun(){const r=store.get(runKey());if(!r||!Array.isArray(r.qs)||!(r.i<r.qs.length)||Date.now()-r.t>RUN_DAYS*864e5){if(r)clearRun();return null}return r}
+function showResume(){const r=getRun();$("resume").classList.toggle("hidden",!r);if(!r)return;
+ const done=r.qs.slice(0,r.i).filter(q=>!q.rep).length,all=r.qs.filter(q=>!q.rep).length;
+ $("resumeTxt").textContent=(r.exam?"Masz niedokończony sprawdzian":"Masz niedokończony trening")+` – odpowiedziano na ${done} z ${all} ${all===1?"pytania":"pytań"}.`}
+function resumeRun(){const r=getRun();if(!r){showResume();return}exam=!!r.exam;examPred=r.examPred;qs=r.qs;i=r.i;score=r.score||0;wrong=r.wrong||[];$("resume").classList.add("hidden");show("quiz");render();$("quiz").scrollIntoView({block:"start",behavior:"smooth"})}
+function start(list,ex){$("resume").classList.add("hidden");exam=!!ex;examPred=exam?predict().pct:null;qs=list;i=0;score=0;wrong=[];if(!qs.length)return;show("quiz");render();$("quiz").scrollIntoView({block:"start",behavior:"smooth"})}
 function render(){
  const q=qs[i];answered=false;
  $("qtag").textContent=(exam?"Sprawdzian · ":q.rep?"Jeszcze raz · ":"")+q.secName;$("check").textContent=exam?"Zatwierdź":"Sprawdź";
  $("qnum").textContent=`Pytanie ${i+1} z ${qs.length}`;$("qbar").style.width=(i/qs.length*100)+"%";
  $("qtext").textContent=q.q;$("qhint").textContent=q.hint||"";
  const inp=$("inp");inp.value="";inp.className="";inp.disabled=false;$("check").disabled=false;
- $("fb").innerHTML="";$("next").classList.add("hidden");inp.focus({preventScroll:true});}
-function check(){
+ $("fb").innerHTML="";$("next").classList.add("hidden");
+ // pytanie z wyborem (ch): przyciski zamiast pola; kolejność losowa, chyba że fixed
+ const ch=q.ch&&q.ch.length;$("form").classList.toggle("hidden",!!ch);$("acc").classList.toggle("hidden",!!ch||!(T.accents||[]).length);$("choices").classList.toggle("hidden",!ch);$("choices").innerHTML="";
+ $("qkeys").textContent=ch?"Kliknij odpowiedź (albo naciśnij 1–"+q.ch.length+"). Enter przechodzi dalej.":"Enter sprawdza odpowiedź, a potem przechodzi dalej."+((T.accents||[]).length?" Przyciski z literami wstawiają znaki z akcentami.":"");
+ if(ch){(q.fixed?q.ch:shuffle(q.ch)).forEach((t,k)=>{const b=document.createElement("button");b.type="button";b.dataset.v=t;b.innerHTML="<i></i><span></span>";b.querySelector("i").textContent=k+1;b.querySelector("span").textContent=t;b.onclick=()=>check(t);$("choices").append(b)});
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}
+ else inp.focus({preventScroll:true});
+ saveRun();}
+function check(pick){
  if(answered)return next();
- const q=qs[i],raw=$("inp").value,inp=$("inp");
+ const q=qs[i],raw=typeof pick==="string"?pick:$("inp").value,inp=$("inp");
  if(!raw.trim()){inp.focus();return}
  const g=grade(q,raw);answered=true;if(!q.rep)rec(q,g.ok,raw.trim());
  const again=!exam&&!g.ok&&(q.rep||0)<REP;if(again){qs.splice(Math.min(qs.length,i+1+REP_GAP),0,{...q,rep:(q.rep||0)+1});$("qnum").textContent=`Pytanie ${i+1} z ${qs.length}`}
- if(exam){if(g.ok)score++;else wrong.push({q,you:raw.trim(),why:g.why});next();return}
+ if(exam){if(g.ok)score++;else wrong.push({q,you:raw.trim(),why:g.why});saveRun();next();return}
  inp.disabled=true;$("check").disabled=true;inp.className=g.ok?"ok":"bad";
+ $("choices").querySelectorAll("button").forEach(b=>{b.disabled=true;if(b.dataset.v===q.a[0])b.classList.add("ok");else if(b.dataset.v===raw)b.classList.add("bad")});
  const fb=document.createElement("div"),st=document.createElement("strong"),p=document.createElement("div");
  fb.className="fb "+(g.ok?"ok":"bad");fb.append(st,p);
  if(g.ok){if(!q.rep)score++;st.textContent=R(["Brawo!","Świetnie!","Super, dobrze!","Tak jest!"]);p.textContent=(q.good||q.rule||"")+(q.a[0]===raw.trim()?"":" Poprawny zapis: "+q.a[0]);}
  else{st.textContent=g.near?"Prawie!":"Niestety, to nie to.";p.textContent=g.why;const c=document.createElement("div");c.className="cor";c.textContent="Poprawnie: "+q.a[0];fb.append(c);if(!q.rep)wrong.push({q,you:raw.trim(),why:g.why});if(again){const r=document.createElement("div");r.className="keys";r.textContent="To pytanie wróci za chwilę – spróbujesz jeszcze raz.";fb.append(r)}}
- if(T.lang){const sb=document.createElement("button"),txt=sayText(q);sb.type="button";sb.className="say";sb.innerHTML=SPK;sb.title=txt;sb.onclick=()=>speak(txt,sb);fb.append(sb)}
+ if(T.lang&&!q.ch){const sb=document.createElement("button"),txt=sayText(q);sb.type="button";sb.className="say";sb.innerHTML=SPK;sb.title=txt;sb.onclick=()=>speak(txt,sb);fb.append(sb)}
  const sec=T.sections.find(s=>s.id===q.sec);if(!g.ok&&sec&&sec.lesson){const lb=document.createElement("button");lb.type="button";lb.className="say";lb.textContent="📖 Zobacz lekcję";lb.onclick=()=>openLesson(sec.id,"quiz");fb.append(" ",lb)}
- $("fb").appendChild(fb);
+ $("fb").appendChild(fb);saveRun();
  const nx=$("next");nx.textContent=i+1<qs.length?"Dalej →":"Zobacz wynik";nx.classList.remove("hidden");nx.focus({preventScroll:true});}
 function next(){if(!answered)return;i++;if(i<qs.length)render();else results()}
-function results(){
+function results(){clearRun();
  const n=firstOnly().length;addSession(score,n);
  const pct=Math.round(score/n*100),st=pct>=95?3:pct>=75?2:pct>=50?1:0;
  $("rtitle").textContent=exam?"Wynik sprawdzianu":pct===100?"Bez ani jednego błędu!":"Twój wynik";
@@ -435,11 +462,14 @@ function keepInView(){const v=window.visualViewport,el=document.activeElement;if
  const hi=(q?$("qtext"):el).getBoundingClientRect().top,lo=(q?$("acc"):el).getBoundingClientRect().bottom;
  let d=0;if(lo>bot)d=Math.min(lo-bot,hi-top);if(r.bottom-d>bot)d=r.bottom-bot;if(r.top-d<top)d=r.top-top;if(Math.abs(d)>1)window.scrollBy(0,d)}
 {let t;const later=ms=>{clearTimeout(t);t=setTimeout(keepInView,ms)};document.addEventListener("focusin",()=>later(350));if(window.visualViewport)visualViewport.addEventListener("resize",()=>later(60))}
+document.addEventListener("keydown",e=>{if($("quiz").classList.contains("hidden")||answered||e.altKey||e.ctrlKey||e.metaKey)return;const q=qs[i];if(!q||!q.ch)return;
+ const k=+e.key;if(k>=1&&k<=q.ch.length){e.preventDefault();const b=$("choices").querySelectorAll("button")[k-1];if(b)b.click()}});
 $("acc").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||answered)return;const inp=$("inp"),s=inp.selectionStart??inp.value.length,en=inp.selectionEnd??s;inp.value=inp.value.slice(0,s)+b.dataset.c+inp.value.slice(en);inp.focus();inp.setSelectionRange(s+b.dataset.c.length,s+b.dataset.c.length)});
 $("again").onclick=()=>{exam=cfg.mode==="exam";start(build(),exam)};
 $("redo").onclick=()=>start(shuffle(wrong.map(w=>w.q)),false);
 $("back").onclick=()=>show("setup");
-$("exit").onclick=()=>{const done=i+(answered?1:0);qs=qs.slice(0,done);if(!firstOnly().length){show("setup");return}results()};
+$("resumeGo").onclick=resumeRun;$("resumeNo").onclick=()=>{clearRun();showResume()};
+$("exit").onclick=()=>{clearRun();const done=i+(answered?1:0);qs=qs.slice(0,done);if(!firstOnly().length){show("setup");return}results()};
 
 // ================= fiszki =================
 // Pudełka (Leitner): nowa karta 0; „Umiem” → następne pudełko, „Jeszcze nie” → pudełko 1 i karta wraca w tej serii.
@@ -449,9 +479,11 @@ const CARDS=20,CARD_GAP=3,CARD_REP=3,BOX_DAYS=[0,0,1,3,7,14],DAY=864e5;
 const LANGS={fr:"francuski",en:"angielski",de:"niemiecki",es:"hiszpański",it:"włoski"};
 const langName=()=>LANGS[(T.lang||"").slice(0,2)]||"obcy";
 const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+// cards: true = karty z pytań działu (q → a[0] albo pole card); cards: [{f, b}] = własna lista kart działu
 function cardList(){const rev=cfg.dir==="fx",out=[];
- for(const s of T.sections.filter(s=>s.cards&&cfg.topics.includes(s.id)))for(const it of s.items){
-  const c=it.card||{f:it.q.replace(/[„”]/g,"").trim(),b:it.a[0]};out.push({id:it.id+(rev?"~r":""),f:rev?c.b:c.f,b:rev?c.f:c.b,say:c.b,rev,sec:s.name})}
+ for(const s of T.sections.filter(s=>s.cards&&cfg.topics.includes(s.id))){
+  const list=Array.isArray(s.cards)?s.cards.map((c,k)=>({id:`${s.id}:k${k}`,c})):s.items.map(it=>({id:it.id,c:it.card||{f:it.q.replace(/[„”]/g,"").trim(),b:it.a[0]}}));
+  for(const{id,c}of list)out.push({id:id+(rev?"~r":""),f:rev?c.b:c.f,b:rev?c.f:c.b,say:c.b,rev,sec:s.name})}
  return out}
 const cst=id=>(ST.cards||{})[id];
 function cardInfo(list){const now=Date.now();let due=0,nw=0,know=0,soon=0;

@@ -17,6 +17,7 @@ Silnika (`app/index.html`) nie trzeba zmieniać, żeby dodać test.
   "lang": "en-GB",                  // język wymowy (przycisk „Posłuchaj”); BCP-47
   "order": 2,                       // opcjonalnie: kolejność na liście
   "accents": ["'"],                 // przyciski ze znakami pod polem odpowiedzi
+  "cardDirs": ["pojęcie → wyjaśnienie", "wyjaśnienie → pojęcie"], // opcjonalnie: nazwy kierunków fiszek (domyślnie „polski → język”)
   "grading": [[90,"celujący (6)"],[75,"bardzo dobry (5)"],[60,"dobry (4)"],[45,"dostateczny (3)"],[30,"dopuszczający (2)"],[0,"niedostateczny (1)"]],
   "sections": [ ... ]
 }
@@ -30,7 +31,7 @@ Silnika (`app/index.html`) nie trzeba zmieniać, żeby dodać test.
 
 - `n` – ile pytań z tego działu losuje pełny test (tyle, ile na kartce do druku).
 - `lesson` – krótka lekcja do działu z gramatyką (tryb „Nauka” i przycisk przy złej odpowiedzi w treningu): lista slajdów `{"t": "tytuł", "p": ["akapit"], "table": [["nagłówek", …], ["komórka", …]], "ex": [["zdanie w języku obcym", "tłumaczenie"]], "tip": "wskazówka"}`. Wszystkie pola poza `t` są opcjonalne; `**tekst**` = pogrubienie. Przykłady `ex` mają przycisk wymowy.
-- `cards: true` – z tego działu powstają fiszki (tryb „Fiszki”). Dawaj to działom ze słówkami i zwrotami, nie gramatyce. Przód karty = `q` bez cudzysłowów „”, tył = `a[0]`; inaczej pole `card` w pytaniu.
+- `cards: true` – z tego działu powstają fiszki (tryb „Fiszki”). Dawaj to działom ze słówkami i zwrotami, nie gramatyce. Przód karty = `q` bez cudzysłowów „”, tył = `a[0]`; inaczej pole `card` w pytaniu. Zamiast `true` może być lista kart `[{"f": "przód", "b": "tył"}]` – dla przedmiotów innych niż języki (np. pojęcie → wyjaśnienie).
 - Pytania losowane są z `items`; w treningu częściej te, z którymi były błędy (statystyki per `sk`).
 
 ## Pytanie (item)
@@ -51,6 +52,8 @@ Silnika (`app/index.html`) nie trzeba zmieniać, żeby dodać test.
 | `wt` | | waga losowania (domyślnie 1), gdy w dziale są pytania różnych rodzajów w różnych ilościach |
 | `say` | | tekst do wymowy, jeśli ma być inny niż domyślny |
 | `cs` | | `true` = liczą się wielkie litery (np. imiona, nazwy miejsc); odpowiedź poprawna poza wielkością liter jest błędem z podpowiedzią, które słowa poprawić |
+| `ch` | | pytanie z wyborem: lista przycisków zamiast pola do wpisania (musi zawierać `a[0]`). Każda zła odpowiedź z `ch` musi mieć własne wyjaśnienie w `m` (sprawdza to `tools/check.mjs`). Klawisze 1–N wybierają. Do przedmiotów, gdzie wpisywanie nie ma sensu (przyroda, historia); w językach – wpisywanie |
+| `fixed` | | `true` = przyciski `ch` w podanej kolejności (np. 0 °C, 50 °C, 100 °C; Prawda/Fałsz); bez tego kolejność jest losowa |
 | `card` | | fiszka inna niż domyślna: `{"f": "przód (po polsku)", "b": "tył (w języku obcym)"}` |
 
 ## Jak strona sprawdza odpowiedź
@@ -69,4 +72,4 @@ Silnika (`app/index.html`) nie trzeba zmieniać, żeby dodać test.
 - `phrases(list, {prefix, hint})` – zdania do przetłumaczenia z listą typowych błędów.
 - `product({a:[...], b:[...]})`, `cap`, `glue`, `isVowel`, `cleanMistakes`, `validate`.
 
-Przykład pełnego testu: `content/fr-cantine.mjs`.
+Przykład pełnego testu: `content/fr-cantine.mjs` (język, wpisywanie), `content/prz-woda.mjs` (przyroda, pytania z wyborem).

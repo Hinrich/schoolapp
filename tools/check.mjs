@@ -21,6 +21,15 @@ for (const f of (await readdir(dir)).filter(f => f.endsWith(".json") && f !== "i
       if (g.ok) { bad++; console.log(`✗ ${t.id}/${q.id}: błąd „${x}” jest uznany za poprawny`); }
       else if (!g.why) { bad++; console.log(`✗ ${t.id}/${q.id}: brak wyjaśnienia dla „${x}”`); }
     }
+    if (q.ch) {
+      if (!q.ch.includes(q.a[0])) { bad++; console.log(`✗ ${t.id}/${q.id}: poprawnej odpowiedzi „${q.a[0]}” nie ma wśród przycisków`); }
+      if (new Set(q.ch).size !== q.ch.length) { bad++; console.log(`✗ ${t.id}/${q.id}: powtórzony przycisk`); }
+      for (const x of q.ch) if (x !== q.a[0]) {
+        const g = grade(q, x);
+        if (g.ok) { bad++; console.log(`✗ ${t.id}/${q.id}: zły przycisk „${x}” jest uznany za poprawny`); }
+        else if (!(q.m || []).some(([y]) => y === x)) { bad++; console.log(`✗ ${t.id}/${q.id}: przycisk „${x}” nie ma własnego wyjaśnienia w m`); }
+      }
+    }
     if (q.cs && q.a[0] !== q.a[0].toLowerCase() && grade(q, q.a[0].toLowerCase()).ok) { bad++; console.log(`✗ ${t.id}/${q.id}: pytanie z wielkimi literami przyjmuje odpowiedź małymi literami`); }
     if (!q.good && !q.rule) { bad++; console.log(`✗ ${t.id}/${q.id}: brak good/rule`); }
   }

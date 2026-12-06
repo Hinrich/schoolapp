@@ -114,12 +114,14 @@ export function validate(test) {
   if (!/^[a-z0-9-]+$/.test(test.id)) err("id może mieć tylko małe litery, cyfry i myślniki");
   const ids = new Set();
   for (const s of test.sections) {
+    if (Array.isArray(s.cards) && s.cards.some(c => !c.f || !c.b)) err(`dział ${s.id}: każda karta w cards musi mieć f i b`);
     if (!s.id || !s.name || !s.n || !Array.isArray(s.items)) err(`dział ${s.id || "?"}: wymagane id, name, n, items`);
     if (!s.items.length) err(`dział ${s.id}: brak pytań`);
     for (const it of s.items) {
       if (!it.id || !it.q || !Array.isArray(it.a) || !it.a.length) err(`dział ${s.id}: pytanie bez id/q/a: ${JSON.stringify(it).slice(0, 120)}`);
       if (ids.has(it.id)) err(`powtórzone id pytania: ${it.id}`);
       ids.add(it.id);
+      if (it.ch && (!Array.isArray(it.ch) || it.ch.length < 2 || !it.ch.includes(it.a[0]))) err(`pytanie ${it.id}: ch musi mieć co najmniej 2 odpowiedzi, w tym a[0]`);
       if (it.strip) try { new RegExp(it.strip); } catch { err(`zły strip w ${it.id}`); }
       for (const c of it.c || []) try { new RegExp(c.re); } catch { err(`zły regex w ${it.id}`); }
     }
