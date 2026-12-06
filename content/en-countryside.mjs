@@ -200,7 +200,7 @@ export default {
     { id:"nature", name:"Przyroda", n:8, cards:true, items: words(NATURE, "vn", "Napisz po angielsku.") },
     { id:"adj", name:"Przymiotniki", n:8, cards:true, items: words(ADJ, "va", "Napisz po angielsku.") },
     { id:"opp", name:"Przeciwieństwa", n:4, lesson: L_OPP, items: oppItems },
-    { id:"pc", name:"Co się teraz dzieje", n:8, lesson: L_PC, items: pcItems },
+    { id:"pc", name:"Present continuous", n:8, lesson: L_PC, items: pcItems },
     { id:"shall", name:"Shall I…?", n:4, cards:true, lesson: L_SHALL, items: shItems },
     { id:"city", name:"Miasto i wieś", n:4, cards:true, items: words(CITY, "vc", "Napisz po angielsku.") },
     { id:"caps", name:"Wielkie litery", n:3, lesson: L_CAPS, items: capItems },

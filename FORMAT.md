@@ -28,7 +28,7 @@ Silnika (`app/index.html`) nie trzeba zmieniać, żeby dodać test.
 { "id": "food", "name": "Jedzenie", "n": 8, "items": [ ... ] }
 ```
 
-- `n` – ile pytań z tego działu losuje pełny test (tyle, ile na kartce do druku). Krótki test bierze połowę.
+- `n` – ile pytań z tego działu losuje pełny test (tyle, ile na kartce do druku).
 - `lesson` – krótka lekcja do działu z gramatyką (tryb „Nauka” i przycisk przy złej odpowiedzi w treningu): lista slajdów `{"t": "tytuł", "p": ["akapit"], "table": [["nagłówek", …], ["komórka", …]], "ex": [["zdanie w języku obcym", "tłumaczenie"]], "tip": "wskazówka"}`. Wszystkie pola poza `t` są opcjonalne; `**tekst**` = pogrubienie. Przykłady `ex` mają przycisk wymowy.
 - `cards: true` – z tego działu powstają fiszki (tryb „Fiszki”). Dawaj to działom ze słówkami i zwrotami, nie gramatyce. Przód karty = `q` bez cudzysłowów „”, tył = `a[0]`; inaczej pole `card` w pytaniu.
 - Pytania losowane są z `items`; w treningu częściej te, z którymi były błędy (statystyki per `sk`).

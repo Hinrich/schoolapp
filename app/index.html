@@ -76,17 +76,15 @@ background-image:linear-gradient(90deg,transparent 40px,var(--red) 40px,var(--re
 </section>
 
 <section class="paper hidden" id="setup">
-  <h2>Ustaw test</h2>
-  <div class="lbl" id="topLbl">Tematy</div>
-  <div class="chips" id="topics"></div>
-  <div id="cntBox"><div class="lbl">Długość</div>
-  <div class="chips" id="counts"></div></div>
+  <h2>Co dziś ćwiczymy?</h2>
   <div class="lbl">Tryb</div>
   <div class="chips" id="modes"></div>
-  <div id="dirBox" class="hidden"><div class="lbl">Kierunek fiszek</div>
-  <div class="chips" id="dirs"></div></div>
   <div id="lesBox" class="hidden"><div class="lbl">Lekcje z gramatyki</div>
   <div class="lessons" id="lessons"></div></div>
+  <div class="lbl" id="topLbl">Tematy</div>
+  <div class="chips" id="topics"></div>
+  <div id="dirBox" class="hidden"><div class="lbl">Kierunek fiszek</div>
+  <div class="chips" id="dirs"></div></div>
   <p class="sub" id="total" style="margin-top:12px"></p>
   <p class="warn hidden" id="warn">Zaznacz przynajmniej jeden temat.</p>
   <div class="row"><button class="go" id="start">Zaczynamy!</button><button class="ghost" id="statsBtn" type="button">Statystyki</button></div>
@@ -307,13 +305,12 @@ addEventListener("hashchange",route);
 $("homeLink").onclick=()=>{location.hash="";renderHome()};
 
 // ================= ustawienia testu =================
-const quota=s=>cfg.count==="half"?Math.ceil(s.n/2):s.n;
+const quota=s=>s.n;
 function openTest(){
  document.title=T.title;$("title").textContent=T.title;$("subtitle").textContent=T.subtitle||"";
  $("homeLink").classList.toggle("hidden",INDEX.length<2);
  cfg=store.get("cfg:"+T.id)||{topics:T.sections.map(s=>s.id),count:"full",mode:"train"};
  $("topics").innerHTML="";T.sections.forEach(s=>$("topics").append(chip("checkbox","topic",s.id,s.name,cfg.topics.includes(s.id))));
- $("counts").innerHTML="";[["full","Pełny – jak test na kartce"],["half","Krótki – połowa"]].forEach(([v,l])=>$("counts").append(chip("radio","cnt",v,l,cfg.count===v)));
  const hasCards=T.sections.some(s=>s.cards),hasLes=T.sections.some(s=>s.lesson);if(cfg.mode==="cards"&&!hasCards&&!hasLes)cfg.mode="train";
  $("modes").innerHTML="";[["train","Trening – wyjaśnienia po każdym pytaniu"],["exam","Sprawdzian – ocena i omówienie na końcu"],...(hasCards||hasLes?[["cards","Nauka – fiszki i lekcje"]]:[])].forEach(([v,l])=>$("modes").append(chip("radio","mode",v,l,(cfg.mode||"train")===v)));
  $("lessons").innerHTML="";T.sections.filter(s=>s.lesson).forEach(s=>{const b=document.createElement("button");b.type="button";b.textContent="📖 "+s.name;b.onclick=()=>openLesson(s.id,"setup");$("lessons").append(b)});
@@ -321,11 +318,11 @@ function openTest(){
  $("acc").innerHTML="";(T.accents||[]).forEach(c=>{const b=document.createElement("button");b.type="button";b.dataset.c=c;b.textContent=c;$("acc").append(b)});
  total();loadStats();show("setup");}
 function chip(type,name,value,label,checked){const l=document.createElement("label"),i=document.createElement("input"),s=document.createElement("span");l.className="chip";i.type=type;i.name=name;i.value=value;i.checked=checked;s.textContent=label;l.append(i,s);return l}
-function readCfg(){cfg.topics=[...$("topics").querySelectorAll("input:checked")].map(x=>x.value);cfg.count=($("counts").querySelector("input:checked")||{value:"full"}).value;cfg.mode=($("modes").querySelector("input:checked")||{value:"train"}).value;cfg.dir=($("dirs").querySelector("input:checked")||{value:"pl"}).value}
+function readCfg(){cfg.topics=[...$("topics").querySelectorAll("input:checked")].map(x=>x.value);cfg.mode=($("modes").querySelector("input:checked")||{value:"train"}).value;cfg.dir=($("dirs").querySelector("input:checked")||{value:"pl"}).value}
 function total(){readCfg();
  // fiszki: tylko działy oznaczone cards, bez długości, z kierunkiem
  const cm=cfg.mode==="cards";$("topics").querySelectorAll("label").forEach(l=>{const s=T.sections.find(s=>s.id===l.querySelector("input").value);l.classList.toggle("hidden",cm&&!(s&&s.cards))});
- const anyC=T.sections.some(s=>s.cards);$("cntBox").classList.toggle("hidden",cm);$("dirBox").classList.toggle("hidden",!cm||!anyC);
+ const anyC=T.sections.some(s=>s.cards);$("dirBox").classList.toggle("hidden",!cm||!anyC);
  $("lesBox").classList.toggle("hidden",!cm||!T.sections.some(s=>s.lesson));$("topLbl").textContent=cm?"Fiszki ze słówek – tematy":"Tematy";
  $("topics").classList.toggle("hidden",cm&&!anyC);$("start").classList.toggle("hidden",cm&&!anyC);$("start").textContent=cm?"Zacznij fiszki":"Zaczynamy!";
  if(cm){const f=cardInfo(cardList());$("total").textContent=f.all?`Fiszek: ${f.all}. Do powtórki dziś: ${f.due}, nowych: ${f.nw}, umiesz już: ${f.know}. Jedna seria to najwyżej ${CARDS} kart.`:"Zaznacz przynajmniej jeden temat.";return}const sel=T.sections.filter(s=>cfg.topics.includes(s.id));$("total").textContent=sel.length?`Razem ${sel.reduce((a,s)=>a+quota(s),0)} pytań: `+sel.map(s=>`${s.name} ${quota(s)}`).join(", ")+". To, co sprawiało problem, losuje się częściej (w treningu).":""}
