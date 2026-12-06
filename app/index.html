@@ -309,7 +309,8 @@ const quota=s=>s.n;
 function openTest(){
  document.title=T.title;$("title").textContent=T.title;$("subtitle").textContent=T.subtitle||"";
  $("homeLink").classList.toggle("hidden",INDEX.length<2);
- cfg=store.get("cfg:"+T.id)||{topics:T.sections.map(s=>s.id),count:"full",mode:"train"};
+ // po otwarciu testu zawsze: Trening i wszystkie tematy; z zapisanych ustawień pamiętamy tylko kierunek fiszek
+ cfg={topics:T.sections.map(s=>s.id),mode:"train",dir:(store.get("cfg:"+T.id)||{}).dir||"pl"};
  $("topics").innerHTML="";T.sections.forEach(s=>$("topics").append(chip("checkbox","topic",s.id,s.name,cfg.topics.includes(s.id))));
  const hasCards=T.sections.some(s=>s.cards),hasLes=T.sections.some(s=>s.lesson);if(cfg.mode==="cards"&&!hasCards&&!hasLes)cfg.mode="train";
  $("modes").innerHTML="";[["train","Trening – wyjaśnienia po każdym pytaniu"],["exam","Sprawdzian – ocena i omówienie na końcu"],...(hasCards||hasLes?[["cards","Nauka – fiszki i lekcje"]]:[])].forEach(([v,l])=>$("modes").append(chip("radio","mode",v,l,(cfg.mode||"train")===v)));

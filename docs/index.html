@@ -270,7 +270,7 @@ const VIEWS=["home","setup","quiz","cards","lesson","res","stats","login"];
 const FIREBASE={apiKey:"AIzaSyDtSfIAYF6a4MtZotoGi0IOALvPcNtddOc",authDomain:"schoolapp-68048.firebaseapp.com",projectId:"schoolapp-68048",storageBucket:"schoolapp-68048.firebasestorage.app",messagingSenderId:"158859444503",appId:"1:158859444503:web:d2919888eb5a3a7ce7b752"};
 // Wersja = czas zbudowania (build.mjs wpisuje ją w miejsce __VER__ i zapisuje docs/version.json).
 // Strona porównuje swoją wersję z version.json; nowsza → pasek „Odśwież” (wczytuje stronę z ?v=…, z pominięciem pamięci przeglądarki).
-const VER="2026-12-06 12:51:49";
+const VER="2026-12-06 12:55:17";
 {const ok=!VER.startsWith("__");$("ver").textContent=ok?"Wersja z "+VER.slice(8,10)+"."+VER.slice(5,7)+"."+VER.slice(0,4)+", "+VER.slice(11,16):"Wersja robocza";
  let nv=null;const check=async()=>{if(!ok||!/^https?:$/.test(location.protocol))return;try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=(await r.json()).v;if(v&&v>VER){nv=v;$("newver").classList.remove("hidden")}}catch(e){}};
  $("newverGo").onclick=()=>{if(typeof flush==="function")try{flush()}catch(e){}location.replace(location.pathname+"?v="+encodeURIComponent(nv||Date.now())+location.hash)};
@@ -309,7 +309,8 @@ const quota=s=>s.n;
 function openTest(){
  document.title=T.title;$("title").textContent=T.title;$("subtitle").textContent=T.subtitle||"";
  $("homeLink").classList.toggle("hidden",INDEX.length<2);
- cfg=store.get("cfg:"+T.id)||{topics:T.sections.map(s=>s.id),count:"full",mode:"train"};
+ // po otwarciu testu zawsze: Trening i wszystkie tematy; z zapisanych ustawień pamiętamy tylko kierunek fiszek
+ cfg={topics:T.sections.map(s=>s.id),mode:"train",dir:(store.get("cfg:"+T.id)||{}).dir||"pl"};
  $("topics").innerHTML="";T.sections.forEach(s=>$("topics").append(chip("checkbox","topic",s.id,s.name,cfg.topics.includes(s.id))));
  const hasCards=T.sections.some(s=>s.cards),hasLes=T.sections.some(s=>s.lesson);if(cfg.mode==="cards"&&!hasCards&&!hasLes)cfg.mode="train";
  $("modes").innerHTML="";[["train","Trening – wyjaśnienia po każdym pytaniu"],["exam","Sprawdzian – ocena i omówienie na końcu"],...(hasCards||hasLes?[["cards","Nauka – fiszki i lekcje"]]:[])].forEach(([v,l])=>$("modes").append(chip("radio","mode",v,l,(cfg.mode||"train")===v)));
