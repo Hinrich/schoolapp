@@ -56,7 +56,7 @@ background-image:linear-gradient(90deg,transparent 40px,var(--red) 40px,var(--re
 .chip{position:relative}
 .chip input{position:absolute;opacity:0;inset:0;cursor:pointer}
 .chip span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--rule);background:var(--paper);font-weight:600;font-size:15px}
-.chip .md{margin-left:6px;font-style:normal;font-size:17px;line-height:1}
+.chip .md{margin:-6px -6px -6px 8px;font-style:normal;font-size:28px;line-height:1}
 .medleg{margin:8px 0 0;font-size:13px}.trophy{margin:10px 0 0;padding:8px 12px;border-radius:12px;background:var(--okbg);border:2px solid var(--ok);font-weight:700}
 .chip input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff}
 .go{min-height:52px;padding:12px 26px;border:0;border-radius:14px;background:var(--red);color:#fff;font-family:Fredoka,sans-serif;font-size:20px;font-weight:600;box-shadow:0 4px 0 color-mix(in srgb,var(--red) 60%,#000)}
@@ -285,7 +285,7 @@ const VIEWS=["home","setup","quiz","cards","lesson","res","stats","login"];
 const FIREBASE={apiKey:"AIzaSyDtSfIAYF6a4MtZotoGi0IOALvPcNtddOc",authDomain:"schoolapp-68048.firebaseapp.com",projectId:"schoolapp-68048",storageBucket:"schoolapp-68048.firebasestorage.app",messagingSenderId:"158859444503",appId:"1:158859444503:web:d2919888eb5a3a7ce7b752"};
 // Wersja = czas zbudowania (build.mjs wpisuje ją w miejsce __VER__ i zapisuje docs/version.json).
 // Strona porównuje swoją wersję z version.json; nowsza → pasek „Odśwież” (wczytuje stronę z ?v=…, z pominięciem pamięci przeglądarki).
-const VER="2026-12-06 21:09:21";
+const VER="2026-12-06 21:13:16";
 {const ok=!VER.startsWith("__");$("ver").textContent=ok?"Wersja z "+VER.slice(8,10)+"."+VER.slice(5,7)+"."+VER.slice(0,4)+", "+VER.slice(11,16):"Wersja robocza";
  let nv=null;const check=async()=>{if(!ok||!/^https?:$/.test(location.protocol))return;try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=(await r.json()).v;if(v&&v>VER){nv=v;$("newver").classList.remove("hidden")}}catch(e){}};
  $("newverGo").onclick=()=>{if(typeof flush==="function")try{flush()}catch(e){}location.replace(location.pathname+"?v="+encodeURIComponent(nv||Date.now())+location.hash)};
