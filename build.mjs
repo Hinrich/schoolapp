@@ -24,9 +24,15 @@ const index = tests.map(t => ({ id: t.id, title: t.title, subtitle: t.subtitle |
 
 await rm(p("docs/"), { recursive: true, force: true });
 await mkdir(p("docs/tests/"), { recursive: true });
-const app = await readFile(p("app/index.html"), "utf8");
+// wersja strony = czas zbudowania (lokalny), np. "2026-12-06 12:40:05"
+const d = new Date(), z = x => String(x).padStart(2, "0");
+const VER = `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`;
+const src = await readFile(p("app/index.html"), "utf8");
+if (!src.includes('const VER="__VER__";')) throw new Error("Brak stałej VER w app/index.html");
+const app = src.replace('const VER="__VER__";', `const VER="${VER}";`);
 await writeFile(p("docs/index.html"), app);
 await writeFile(p("docs/tests/index.json"), JSON.stringify(index, null, 1));
+await writeFile(p("docs/version.json"), JSON.stringify({ v: VER }));
 for (const t of tests) await writeFile(p(`docs/tests/${t.id}.json`), JSON.stringify(t));
 
 const data = JSON.stringify({ index, tests: Object.fromEntries(tests.map(t => [t.id, t])) }).replace(/</g, "\\u003c");
@@ -38,4 +44,4 @@ for (const t of tests) {
   const n = t.sections.reduce((s, x) => s + x.items.length, 0);
   console.log(`✓ ${t.id}: ${t.sections.length} działów, ${n} pytań w bazie, ${index.find(i => i.id === t.id).questions} w pełnym teście`);
 }
-console.log("Gotowe: docs/");
+console.log(`Gotowe: docs/ (wersja ${VER})`);

@@ -157,6 +157,37 @@ const ridItems = RID.map(([q, a, alt, pl], k) => ({
   good: `${a} – ${pl}.`, rule: `Odpowiedź: ${a} (${pl}).`, sk: `r:${k}`, sl: `${q} → ${a}`,
 }));
 
+// ---------- lekcje (slajdy w trybie „Nauka”) ----------
+// slajd: { t: tytuł, p: [akapity], table: [[nagłówki], [wiersz]...], ex: [[zdanie, tłumaczenie]], tip: wskazówka }; **pogrubienie**
+const L_OPP = [
+  { t: "Przeciwieństwa", p: ["Przeciwieństwo to słowo o **odwrotnym** znaczeniu."],
+    table: [["Słowo", "Przeciwieństwo"], ["thin (chudy)", "fat (gruby)"], ["weak (słaby)", "strong (silny)"], ["quiet (cichy)", "loud (głośny)"], ["hot (gorący)", "cold (zimny)"], ["good (dobry)", "bad (zły)"], ["tall (wysoki)", "short (niski)"], ["young (młody)", "old (stary)"], ["big (duży)", "small (mały)"], ["happy (wesoły)", "sad (smutny)"], ["long (długi)", "short (krótki)"]],
+    tip: "**short** ma dwa przeciwieństwa: **tall** (o ludziach) i **long** (np. o włosach)." },
+];
+const L_PC = [
+  { t: "Co się dzieje teraz?", p: ["Gdy mówimy, co ktoś robi **teraz, w tej chwili**, używamy: **is / are + czasownik z -ing**."],
+    table: [["Kto", "Forma"], ["I", "**am** eating ('m)"], ["he / she / it, Lily, the crocodile", "**is** eating ('s)"], ["we / you / they, the ducks", "**are** eating ('re)"]],
+    tip: "Jedna osoba albo rzecz → **is**. Kilka → **are**." },
+  { t: "Jak dodać -ing?", table: [["Reguła", "Przykłady"], ["zwykle dodajemy -ing", "eat → eat**ing**, stand → stand**ing**, throw → throw**ing**"], ["-e na końcu znika", "have → hav**ing**, take → tak**ing**"], ["podwajamy ostatnią literę", "sit → si**tt**ing, swim → swi**mm**ing, put → pu**tt**ing"]],
+    tip: "Podwajamy, gdy na końcu jest **jedna samogłoska + jedna spółgłoska**: s-**i-t** → sitting." },
+  { t: "Przeczenie i pytanie", p: ["Przeczenie: **isn't / aren't** + -ing.", "Pytanie: **is / are** idzie przed osobę."],
+    ex: [["Lily isn't sitting with her brother.", "Lily nie siedzi z bratem."], ["What is the big crocodile doing?", "Co robi duży krokodyl?"], ["It's sitting by the river.", "Siedzi nad rzeką."], ["What are the parrots doing?", "Co robią papugi?"]] },
+  { t: "Z czytanki (str. 55)", ex: [["They're having a picnic in the forest.", "Mają piknik w lesie."], ["Charlie and his grandmother are sitting on a blanket.", "Charlie i babcia siedzą na kocu."], ["Lily's standing next to the lake.", "Lily stoi przy jeziorze."], ["She's throwing bread to the ducks.", "Rzuca chleb kaczkom."], ["The ducks are eating the family's lunch!", "Kaczki jedzą obiad rodziny!"]] },
+];
+const L_SHALL = [
+  { t: "Shall I…? = Czy mam…?", p: ["Gdy **proponujemy pomoc**, pytamy: **Shall I** + czasownik…?", "Gdy proponujemy coś zrobić razem: **Shall we**…? (we = my)."],
+    ex: [["Shall I help you with the blanket?", "Czy mam ci pomóc z kocem?"], ["Shall I take a photo of you?", "Czy mam zrobić ci zdjęcie?"], ["Shall we ask Mrs Potts, too?", "Czy mamy też zapytać panią Potts?"]] },
+  { t: "Jak odpowiedzieć?", ex: [["Yes, please.", "Tak, poproszę."], ["No, thank you.", "Nie, dziękuję."]], tip: "Gdy chcemy – **please**. Gdy odmawiamy – **thank you**." },
+  { t: "Krótkie odpowiedzi", ex: [["Are you thirsty? – Yes, I am.", "Chce ci się pić? – Tak."], ["Are you cold? – No, I'm not.", "Zimno ci? – Nie."]],
+    tip: "Na „tak” nie skracamy: **Yes, I am** (a nie: Yes, I'm)." },
+];
+const L_CAPS = [
+  { t: "Wielkie litery", p: ["Wielką literą piszemy:", "• **początek zdania**", "• **imiona**: Ruby, Leo, Charlie", "• **nazwy miast i krajów**: New York, Australia, Istanbul", "• słowo **I** (ja) – zawsze, także w środku zdania"],
+    ex: [["I'm Leo. I live in New York.", "Jestem Leo. Mieszkam w Nowym Jorku."]] },
+  { t: "Przykłady", ex: [["My horse is called Zara.", "Mój koń nazywa się Zara."], ["Hi! I'm Tara. I live in Singapore.", "Cześć! Jestem Tara. Mieszkam w Singapurze."], ["Charlie and Lily are in the forest.", "Charlie i Lily są w lesie."]],
+    tip: "W nazwie z dwóch słów oba wielką literą: **New York**, **Kemble Creek**." },
+];
+
 export default {
   id: "en-countryside",
   order: 2,
@@ -168,11 +199,11 @@ export default {
   sections: [
     { id:"nature", name:"Przyroda", n:8, cards:true, items: words(NATURE, "vn", "Napisz po angielsku.") },
     { id:"adj", name:"Przymiotniki", n:8, cards:true, items: words(ADJ, "va", "Napisz po angielsku.") },
-    { id:"opp", name:"Przeciwieństwa", n:4, items: oppItems },
-    { id:"pc", name:"Co się teraz dzieje", n:8, items: pcItems },
-    { id:"shall", name:"Shall I…?", n:4, cards:true, items: shItems },
+    { id:"opp", name:"Przeciwieństwa", n:4, lesson: L_OPP, items: oppItems },
+    { id:"pc", name:"Co się teraz dzieje", n:8, lesson: L_PC, items: pcItems },
+    { id:"shall", name:"Shall I…?", n:4, cards:true, lesson: L_SHALL, items: shItems },
     { id:"city", name:"Miasto i wieś", n:4, cards:true, items: words(CITY, "vc", "Napisz po angielsku.") },
-    { id:"caps", name:"Wielkie litery", n:3, items: capItems },
+    { id:"caps", name:"Wielkie litery", n:3, lesson: L_CAPS, items: capItems },
     { id:"quiz", name:"Zagadki", n:3, items: ridItems },
   ],
 };

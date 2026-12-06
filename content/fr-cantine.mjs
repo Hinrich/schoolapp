@@ -129,6 +129,41 @@ const PHR = [
   { pl:"Uwielbiam sport.", a:"J'adore le sport.", good:"Przed adore je skraca się do j', a przed nazwą przedmiotu stoi rodzajnik: le sport.", m:[["Je adore le sport.","Przed samogłoską je skraca się do j': j'adore."],["J'adore sport.","Przed nazwą przedmiotu potrzebny jest rodzajnik: le sport."],["J'aime le sport.","„J'aime” znaczy „lubię”, a „uwielbiam” to „j'adore”."]] },
 ];
 
+// ---------- lekcje (slajdy w trybie „Nauka”) ----------
+// slajd: { t: tytuł, p: [akapity], table: [[nagłówki], [wiersz]...], ex: [[zdanie, tłumaczenie]], tip: wskazówka }; **pogrubienie**
+const L_PART = [
+  { t: "Trochę czegoś", p: ["Gdy jemy albo pijemy **trochę** czegoś (nie całość), przed nazwą jedzenia stawiamy **du, de la, de l'** albo **des**.", "Po polsku nic takiego nie dodajemy: „Jem chleb” → **Je mange du pain.**"] },
+  { t: "Które słowo wybrać?", p: ["Patrzymy, jaki rodzajnik ma jedzenie:"],
+    table: [["Rodzajnik", "Trochę czegoś"], ["**le** pain", "**du** pain"], ["**la** salade", "**de la** salade"], ["**l'**eau", "**de l'**eau"], ["**les** frites", "**des** frites"]],
+    tip: "Najpierw przypomnij sobie, czy słowo jest z le, la, l' czy les." },
+  { t: "Przykłady", ex: [["Je mange du poulet.", "Jem kurczaka."], ["Tu bois de l'eau.", "Pijesz wodę."], ["Elle mange de la salade de tomates.", "Ona je sałatkę z pomidorów."], ["Nous mangeons des pâtes.", "Jemy makaron."]] },
+  { t: "Uważaj!", p: ["Nie ma „de le” ani „de les”. Zawsze **du** i **des**.", "Przed samogłoską jest **de l'**: de l'eau (a nie de la eau).", "Po **ne… pas** zostaje samo **de** – zobacz lekcję „Przeczenie”.", "Po **aimer, adorer, détester, préférer** zostaje le, la, les: **J'aime le riz.** (lubię ryż w ogóle)"] },
+];
+const L_NEG = [
+  { t: "Ne… pas", p: ["Przeczenie ma **dwie części**: **ne** przed czasownikiem i **pas** po nim.", "Ne i pas otaczają czasownik jak kanapka."],
+    ex: [["Je ne mange pas.", "Nie jem."], ["Il ne boit pas.", "On nie pije."]] },
+  { t: "Po ne… pas → de", p: ["Du, de la, de l', des zamieniają się po przeczeniu w **de**. Przed samogłoską: **d'**."],
+    table: [["Tak", "Nie"], ["Je mange **du** pain.", "Je ne mange pas **de** pain."], ["Je mange **de la** salade.", "Je ne mange pas **de** salade."], ["Je bois **de l'**eau.", "Je ne bois pas **d'**eau."], ["Je mange **des** frites.", "Je ne mange pas **de** frites."]] },
+  { t: "Uważaj!", p: ["Nie zapominaj o **ne**: Je **ne** mange pas (a nie: Je mange pas).", "Kolejność: **ne** mange **pas** (a nie: ne pas mange).", "Po pas nie ma du ani des: pas **de** pain (a nie: pas du pain).", "Przed samogłoską: pas **d'**eau, pas **d'**œufs."] },
+];
+const L_CONJ = [
+  { t: "Czasowniki na -er", p: ["Aimer, adorer, détester, manger mają te same końcówki: **-e, -es, -e, -ons, -ez, -ent**."],
+    table: [["Osoba", "aimer (lubić)"], ["je", "**j'**aime"], ["tu", "aim**es**"], ["il / elle / on", "aim**e**"], ["nous", "aim**ons**"], ["vous", "aim**ez**"], ["ils / elles", "aim**ent**"]],
+    tip: "Przed samogłoską je skraca się do j': j'aime, j'adore." },
+  { t: "Préférer – uwaga na akcent", table: [["Osoba", "préférer (woleć)"], ["je", "préf**è**re"], ["tu", "préf**è**res"], ["il / elle / on", "préf**è**re"], ["nous", "préf**é**rons"], ["vous", "préf**é**rez"], ["ils / elles", "préf**è**rent"]],
+    tip: "Gdy końcówki nie słychać (-e, -es, -ent), drugie e to **è**. W nous i vous to **é**." },
+  { t: "Manger – nous mangeons", p: ["Manger odmienia się jak aimer, tylko przy **nous** zostaje e: **nous mangeons**.", "Bez tego e „g” czytałoby się twardo."],
+    ex: [["Nous mangeons du poulet.", "Jemy kurczaka."], ["Ils mangent des frites.", "Oni jedzą frytki."]] },
+  { t: "Boire – nieregularny", table: [["Osoba", "boire (pić)"], ["je", "bois"], ["tu", "bois"], ["il / elle / on", "boit"], ["nous", "**buv**ons"], ["vous", "**buv**ez"], ["ils / elles", "**boiv**ent"]],
+    ex: [["Je bois de l'eau.", "Piję wodę."], ["Nous buvons de l'eau.", "Pijemy wodę."]], tip: "Boire trzeba zapamiętać: bois, bois, boit, buvons, buvez, boivent." },
+];
+const L_LIKE = [
+  { t: "Co lubię, a czego nie", table: [["", "Zdanie", "Po polsku"], ["♥♥", "J'adore", "uwielbiam"], ["♥", "J'aime", "lubię"], ["✗", "Je n'aime pas", "nie lubię"], ["✗✗", "Je déteste", "nie znoszę"]],
+    ex: [["J'adore le sport.", "Uwielbiam sport."], ["Je déteste les maths.", "Nie znoszę matematyki."]] },
+  { t: "Krótki dopisek", table: [["", "Po francusku", "Po polsku"], ["♥♥", "C'est génial !", "Super!"], ["♥", "C'est bien.", "Fajnie."], ["✗", "Ce n'est pas top.", "Niezbyt."], ["✗✗", "C'est nul !", "Beznadzieja!"]] },
+  { t: "Uważaj!", p: ["Po tych czasownikach zostaje **le, la, l', les**: J'aime **la** musique, Je déteste **les** maths.", "W przeczeniu też: Je n'aime pas **le** riz."] },
+];
+
 const vhint = "Napisz po francusku, razem z rodzajnikiem (le, la, l', les).";
 export default {
   id: "fr-cantine",
@@ -141,10 +176,10 @@ export default {
     { id:"subj", name:"Przedmioty", n:6, cards:true, items: vocab(SUBJ, { prefix:"vs", articles:ARTICLES, hint:vhint }) },
     { id:"food", name:"Jedzenie", n:8, cards:true, items: vocab(FOOD, { prefix:"vf", articles:ARTICLES, hint:vhint }) },
     { id:"dish", name:"Dania", n:3, cards:true, items: vocab(DISH, { prefix:"vd", articles:DART, hint:"Napisz po francusku, razem z rodzajnikiem (un, une)." }) },
-    { id:"part", name:"Du, de la, des", n:12, items: partItems },
-    { id:"neg", name:"Przeczenie", n:3, items: negItems },
-    { id:"conj", name:"Odmiana", n:8, items: conj(VERBS, PERS, PLAB, { subject }) },
-    { id:"like", name:"Co lubię", n:4, items: likeItems },
+    { id:"part", name:"Du, de la, des", n:12, lesson: L_PART, items: partItems },
+    { id:"neg", name:"Przeczenie", n:3, lesson: L_NEG, items: negItems },
+    { id:"conj", name:"Odmiana", n:8, lesson: L_CONJ, items: conj(VERBS, PERS, PLAB, { subject }) },
+    { id:"like", name:"Co lubię", n:4, lesson: L_LIKE, items: likeItems },
     { id:"phr", name:"Zwroty", n:7, cards:true, items: phrases(PHR, { prefix:"f", hint:"Napisz to zdanie po francusku." }) },
   ],
 };
