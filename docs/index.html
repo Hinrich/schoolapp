@@ -206,7 +206,7 @@ background-image:linear-gradient(90deg,transparent 40px,var(--red) 40px,var(--re
   <div class="stars" id="rstars" aria-hidden="true"></div>
   <p id="rmsg"></p>
   <ul class="mist" id="rlist"></ul>
-  <div class="row"><button class="go" id="again">Nowy test</button><button class="ghost hidden" id="redo">Powtórz błędne pytania</button><button class="ghost" id="back">Zmień ustawienia</button><button class="ghost" id="statsBtn2">Statystyki</button></div>
+  <div class="row"><button class="go hidden" id="resumeRes" type="button">Wróć do testu</button><button class="go" id="again">Nowy test</button><button class="ghost hidden" id="redo">Powtórz błędne pytania</button><button class="ghost" id="back">Zmień ustawienia</button><button class="ghost" id="statsBtn2">Statystyki</button></div>
 </section>
 
 <style>
@@ -281,12 +281,12 @@ const VIEWS=["home","setup","quiz","cards","lesson","res","stats","login"];
 const FIREBASE={apiKey:"AIzaSyDtSfIAYF6a4MtZotoGi0IOALvPcNtddOc",authDomain:"schoolapp-68048.firebaseapp.com",projectId:"schoolapp-68048",storageBucket:"schoolapp-68048.firebasestorage.app",messagingSenderId:"158859444503",appId:"1:158859444503:web:d2919888eb5a3a7ce7b752"};
 // Wersja = czas zbudowania (build.mjs wpisuje ją w miejsce __VER__ i zapisuje docs/version.json).
 // Strona porównuje swoją wersję z version.json; nowsza → pasek „Odśwież” (wczytuje stronę z ?v=…, z pominięciem pamięci przeglądarki).
-const VER="2026-12-06 15:05:57";
+const VER="2026-12-06 15:15:12";
 {const ok=!VER.startsWith("__");$("ver").textContent=ok?"Wersja z "+VER.slice(8,10)+"."+VER.slice(5,7)+"."+VER.slice(0,4)+", "+VER.slice(11,16):"Wersja robocza";
  let nv=null;const check=async()=>{if(!ok||!/^https?:$/.test(location.protocol))return;try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=(await r.json()).v;if(v&&v>VER){nv=v;$("newver").classList.remove("hidden")}}catch(e){}};
  $("newverGo").onclick=()=>{if(typeof flush==="function")try{flush()}catch(e){}location.replace(location.pathname+"?v="+encodeURIComponent(nv||Date.now())+location.hash)};
  check();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")check()})}
-const show=id=>VIEWS.forEach(x=>$(x).classList.toggle("hidden",x!==id));
+const show=id=>{VIEWS.forEach(x=>$(x).classList.toggle("hidden",x!==id));if(id==="setup"&&T)showResume()};
 
 // ================= wczytywanie testów =================
 let INDEX=[],T=null,cfg=null;
@@ -439,17 +439,18 @@ function check(pick){
  $("fb").appendChild(fb);saveRun();
  const nx=$("next");nx.textContent=i+1<qs.length?"Dalej →":"Zobacz wynik";nx.classList.remove("hidden");nx.focus({preventScroll:true});}
 function next(){if(!answered)return;i++;if(i<qs.length)render();else results()}
-function results(){clearRun();
- const n=firstOnly().length;addSession(score,n);
+// partial = przerwany przyciskiem Wyjdź: wynik z dotychczasowych odpowiedzi, bez wpisu do historii; test można dokończyć („Wróć do testu”)
+function results(partial){if(!partial)clearRun();
+ const n=firstOnly().length;if(!partial)addSession(score,n);$("resumeRes").classList.toggle("hidden",!partial);$("again").className=partial?"ghost":"go";
  const pct=Math.round(score/n*100),st=pct>=95?3:pct>=75?2:pct>=50?1:0;
- $("rtitle").textContent=exam?"Wynik sprawdzianu":pct===100?"Bez ani jednego błędu!":"Twój wynik";
+ $("rtitle").textContent=partial?"Test przerwany – wynik do tej pory":exam?"Wynik sprawdzianu":pct===100?"Bez ani jednego błędu!":"Twój wynik";
  $("rscore").textContent=`${score} / ${n}`;$("rstars").textContent="★".repeat(st)+"☆".repeat(3-st);
  if(exam){const g=(T.grading||[]).find(([p])=>pct>=p);$("rmsg").textContent=(g?`Ocena: ${g[1]}.`:`${pct}%.`)+(wrong.length?" Poniżej omówienie błędów.":" Bez żadnego błędu!")}
  else $("rmsg").textContent=pct===100?"Jesteś gotowy na sprawdzian!":pct>=75?"Bardzo dobrze! Przejrzyj błędy poniżej i spróbuj jeszcze raz.":pct>=50?"Nieźle! Przeczytaj wyjaśnienia błędów i powtórz je.":"Spokojnie, przeczytaj wyjaśnienia i spróbuj jeszcze raz.";
  $("rlist").innerHTML="";
  wrong.forEach(w=>{const li=document.createElement("li"),add=(cls,t)=>{const d=document.createElement("div");d.className=cls;d.textContent=t;li.appendChild(d)};
   add("mq",w.q.q);add("you","Twoja odpowiedź: "+w.you);add("cor","Poprawnie: "+w.q.a[0]);add("",w.why);$("rlist").appendChild(li)});
- $("redo").classList.toggle("hidden",!wrong.length);show("res");$("res").scrollIntoView({block:"start",behavior:"smooth"});}
+ $("redo").classList.toggle("hidden",!wrong.length||!!partial);show("res");$("res").scrollIntoView({block:"start",behavior:"smooth"});}
 
 $("start").onclick=()=>{readCfg();if(cfg.mode==="cards"){const ok=cardList().length;$("warn").classList.toggle("hidden",!!ok);if(ok){store.set("cfg:"+T.id,cfg);startCards()}return}
  if(!cfg.topics.length){$("warn").classList.remove("hidden");return}
@@ -469,7 +470,8 @@ $("again").onclick=()=>{exam=cfg.mode==="exam";start(build(),exam)};
 $("redo").onclick=()=>start(shuffle(wrong.map(w=>w.q)),false);
 $("back").onclick=()=>show("setup");
 $("resumeGo").onclick=resumeRun;$("resumeNo").onclick=()=>{clearRun();showResume()};
-$("exit").onclick=()=>{clearRun();const done=i+(answered?1:0);qs=qs.slice(0,done);if(!firstOnly().length){show("setup");return}results()};
+$("exit").onclick=()=>{const done=i+(answered?1:0);if(!qs.slice(0,done).some(q=>!q.rep)){clearRun();show("setup");return}saveRun();qs=qs.slice(0,done);results(true)};
+$("resumeRes").onclick=resumeRun;
 
 // ================= fiszki =================
 // Pudełka (Leitner): nowa karta 0; „Umiem” → następne pudełko, „Jeszcze nie” → pudełko 1 i karta wraca w tej serii.
