@@ -1,4 +1,4 @@
-# Testy szkolne
+# Nauka do sprawdzianów
 
 Interaktywne testy do nauki przed sprawdzianem: losowe pytania z wpisywaniem odpowiedzi, wyjaśnienie przy każdej odpowiedzi (dobrej i złej), błędne pytania wracają jeszcze raz w tym samym treningu, tryb sprawdzianu z oceną, fiszki z pudełkami (karty, których dziecko jeszcze nie umie, wracają częściej), wymowa. Losowanie najpierw obejmuje cały materiał, potem częściej daje to, co sprawia trudność. Statystyki pokazują gotowość do sprawdzianu (prognoza wyniku i oceny), postęp w działach i najtrudniejsze słówka/reguły. Działa na telefonie i komputerze; po zalogowaniu statystyki są te same na wszystkich urządzeniach.
 

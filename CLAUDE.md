@@ -1,4 +1,4 @@
-# Testy szkolne – instrukcje dla Claude
+# Nauka do sprawdzianów (dawniej „Testy szkolne”) – instrukcje dla Claude
 
 Interaktywne testy do nauki dla dziecka (ok. 10 lat, szkoła podstawowa, Polska). Jedna strona (`app/index.html`) obsługuje wszystkie testy; testy to same dane w `content/`.
 

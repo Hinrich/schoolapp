@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<title>Testy szkolne</title>
+<title>Nauka do sprawdzianów</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -36,8 +36,8 @@ h1{font-size:clamp(26px,5vw,38px);margin:0}
 </style>
 <header>
   <div class="badge" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2z"/><path d="M8 8h6M8 12h6"/></svg></div>
-  <div><h1 id="title">Testy szkolne</h1><p class="sub" id="subtitle">Wpisz odpowiedź sam. Za każdym razem inne pytania, a przy błędzie dowiesz się, dlaczego.</p>
-  <button class="home-link hidden" id="homeLink" type="button">← Wszystkie testy</button>
+  <div><h1 id="title">Nauka do sprawdzianów</h1><p class="sub" id="subtitle">Ćwiczenia, fiszki i lekcje. Przy błędzie dowiesz się, dlaczego.</p>
+  <button class="home-link hidden" id="homeLink" type="button">← Wszystkie tematy</button>
   <p class="sub acct hidden" id="acct"></p></div>
 </header>
 
@@ -71,8 +71,8 @@ background-image:linear-gradient(90deg,transparent 40px,var(--red) 40px,var(--re
 </style>
 <div class="newver hidden" id="newver" role="status"><span>Jest nowa wersja strony.</span><button type="button" id="newverGo">Odśwież</button></div>
 <section class="paper" id="home">
-  <h2>Wybierz test</h2>
-  <ul class="tests" id="testList"><li class="empty">Wczytuję listę testów…</li></ul>
+  <h2>Wybierz temat</h2>
+  <ul class="tests" id="testList"><li class="empty">Wczytuję listę tematów…</li></ul>
 </section>
 
 <section class="paper hidden" id="setup">
@@ -260,6 +260,8 @@ background-image:linear-gradient(90deg,transparent 40px,var(--red) 40px,var(--re
 // ================= narzędzia =================
 const $=id=>document.getElementById(id);
 const R=a=>a[Math.floor(Math.random()*a.length)];
+// odmiana po polsku: 1 pytanie, 2–4 pytania (ale nie 12–14), 5+ pytań
+const plural=(n,one,few,many)=>n===1?one:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?few:many;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const norm=s=>String(s).toLowerCase().replace(/[’‘`´]/g,"'").replace(/œ/g,"oe").replace(/æ/g,"ae").replace(/[.!?,…;:„”"«»“]/g," ").replace(/'\s+/g,"'").replace(/\s+/g," ").trim();
 const loose=s=>norm(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/['\s-]/g,"");
@@ -270,7 +272,7 @@ const VIEWS=["home","setup","quiz","cards","lesson","res","stats","login"];
 const FIREBASE={apiKey:"AIzaSyDtSfIAYF6a4MtZotoGi0IOALvPcNtddOc",authDomain:"schoolapp-68048.firebaseapp.com",projectId:"schoolapp-68048",storageBucket:"schoolapp-68048.firebasestorage.app",messagingSenderId:"158859444503",appId:"1:158859444503:web:d2919888eb5a3a7ce7b752"};
 // Wersja = czas zbudowania (build.mjs wpisuje ją w miejsce __VER__ i zapisuje docs/version.json).
 // Strona porównuje swoją wersję z version.json; nowsza → pasek „Odśwież” (wczytuje stronę z ?v=…, z pominięciem pamięci przeglądarki).
-const VER="2026-12-06 12:55:17";
+const VER="2026-12-06 13:14:16";
 {const ok=!VER.startsWith("__");$("ver").textContent=ok?"Wersja z "+VER.slice(8,10)+"."+VER.slice(5,7)+"."+VER.slice(0,4)+", "+VER.slice(11,16):"Wersja robocza";
  let nv=null;const check=async()=>{if(!ok||!/^https?:$/.test(location.protocol))return;try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=(await r.json()).v;if(v&&v>VER){nv=v;$("newver").classList.remove("hidden")}}catch(e){}};
  $("newverGo").onclick=()=>{if(typeof flush==="function")try{flush()}catch(e){}location.replace(location.pathname+"?v="+encodeURIComponent(nv||Date.now())+location.hash)};
@@ -287,21 +289,21 @@ async function loadTest(id){
  if(embedded)return embedded.tests[id];
  const r=await fetch(`tests/${id}.json`,{cache:"no-cache"});if(!r.ok)throw new Error(id);return r.json();}
 function renderHome(){
- $("title").textContent="Testy szkolne";$("subtitle").textContent="Wybierz test. Za każdym razem inne pytania, a przy błędzie dowiesz się, dlaczego.";
+ document.title="Nauka do sprawdzianów";$("title").textContent="Nauka do sprawdzianów";$("subtitle").textContent="Ćwiczenia, fiszki i lekcje. Przy błędzie dowiesz się, dlaczego.";
  $("homeLink").classList.add("hidden");
  const ul=$("testList");ul.innerHTML="";
  INDEX.forEach(t=>{const li=document.createElement("li"),b=document.createElement("button"),bt=document.createElement("b"),sp=document.createElement("span");
-  b.type="button";bt.textContent=t.title;sp.textContent=`${t.subtitle||""}${t.subtitle?" · ":""}${t.questions} pytań w pełnym teście`;b.append(bt,sp);b.onclick=()=>{location.hash=t.id};li.append(b);ul.append(li)});
- if(!INDEX.length)ul.innerHTML='<li class="empty">Brak testów.</li>';
+  b.type="button";bt.textContent=t.title;sp.textContent=`${t.subtitle||""}${t.subtitle?" · ":""}${t.questions} ${plural(t.questions,"pytanie","pytania","pytań")} na sprawdzianie`;b.append(bt,sp);b.onclick=()=>{location.hash=t.id};li.append(b);ul.append(li)});
+ if(!INDEX.length)ul.innerHTML='<li class="empty">Brak tematów.</li>';
  show("home");}
 async function route(){
  const id=decodeURIComponent(location.hash.slice(1));
  const meta=INDEX.find(t=>t.id===id);
  if(!meta){if(INDEX.length===1&&!id){location.hash=INDEX[0].id;return}renderHome();return}
- try{T=await loadTest(id)}catch(e){renderHome();$("testList").insertAdjacentHTML("afterbegin",'<li class="warn">Nie udało się wczytać testu.</li>');return}
+ try{T=await loadTest(id)}catch(e){renderHome();$("testList").insertAdjacentHTML("afterbegin",'<li class="warn">Nie udało się wczytać tematu.</li>');return}
  openTest();}
 addEventListener("hashchange",route);
-(async()=>{try{INDEX=await loadIndex()}catch(e){$("testList").innerHTML='<li class="warn">Nie udało się wczytać listy testów.</li>';return}route()})();
+(async()=>{try{INDEX=await loadIndex()}catch(e){$("testList").innerHTML='<li class="warn">Nie udało się wczytać listy tematów.</li>';return}route()})();
 $("homeLink").onclick=()=>{location.hash="";renderHome()};
 
 // ================= ustawienia testu =================
@@ -326,7 +328,7 @@ function total(){readCfg();
  const anyC=T.sections.some(s=>s.cards);$("dirBox").classList.toggle("hidden",!cm||!anyC);
  $("lesBox").classList.toggle("hidden",!cm||!T.sections.some(s=>s.lesson));$("topLbl").textContent=cm?"Fiszki ze słówek – tematy":"Tematy";
  $("topics").classList.toggle("hidden",cm&&!anyC);$("start").classList.toggle("hidden",cm&&!anyC);$("start").textContent=cm?"Zacznij fiszki":"Zaczynamy!";
- if(cm){const f=cardInfo(cardList());$("total").textContent=f.all?`Fiszek: ${f.all}. Do powtórki dziś: ${f.due}, nowych: ${f.nw}, umiesz już: ${f.know}. Jedna seria to najwyżej ${CARDS} kart.`:"Zaznacz przynajmniej jeden temat.";return}const sel=T.sections.filter(s=>cfg.topics.includes(s.id));$("total").textContent=sel.length?`Razem ${sel.reduce((a,s)=>a+quota(s),0)} pytań: `+sel.map(s=>`${s.name} ${quota(s)}`).join(", ")+". To, co sprawiało problem, losuje się częściej (w treningu).":""}
+ if(cm){const f=cardInfo(cardList());$("total").textContent=f.all?`Fiszek: ${f.all}. Do powtórki dziś: ${f.due}, nowych: ${f.nw}, umiesz już: ${f.know}. Jedna seria to najwyżej ${CARDS} kart.`:"Zaznacz przynajmniej jeden temat.";return}const sel=T.sections.filter(s=>cfg.topics.includes(s.id));$("total").textContent=sel.length?(n=>`Razem ${n} ${plural(n,"pytanie","pytania","pytań")}: `)(sel.reduce((a,s)=>a+quota(s),0))+sel.map(s=>`${s.name} ${quota(s)}`).join(", ")+". To, co sprawiało problem, losuje się częściej (w treningu).":""}
 $("setup").addEventListener("change",total);
 
 // ================= losowanie =================
