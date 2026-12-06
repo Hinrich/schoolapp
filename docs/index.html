@@ -56,6 +56,8 @@ background-image:linear-gradient(90deg,transparent 40px,var(--red) 40px,var(--re
 .chip{position:relative}
 .chip input{position:absolute;opacity:0;inset:0;cursor:pointer}
 .chip span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--rule);background:var(--paper);font-weight:600;font-size:15px}
+.chip .md{margin-left:6px;font-style:normal;font-size:17px;line-height:1}
+.medleg{margin:8px 0 0;font-size:13px}.trophy{margin:10px 0 0;padding:8px 12px;border-radius:12px;background:var(--okbg);border:2px solid var(--ok);font-weight:700}
 .chip input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff}
 .go{min-height:52px;padding:12px 26px;border:0;border-radius:14px;background:var(--red);color:#fff;font-family:Fredoka,sans-serif;font-size:20px;font-weight:600;box-shadow:0 4px 0 color-mix(in srgb,var(--red) 60%,#000)}
 .go:active{transform:translateY(2px);box-shadow:0 2px 0 color-mix(in srgb,var(--red) 60%,#000)}
@@ -85,6 +87,8 @@ background-image:linear-gradient(90deg,transparent 40px,var(--red) 40px,var(--re
   <div class="lessons" id="lessons"></div></div>
   <div class="lbl" id="topLbl">Tematy</div>
   <div class="chips" id="topics"></div>
+  <p class="sub medleg" id="medLeg">🌱 zaczęte · 🥉 wszystko przećwiczone · 🥈 umiesz 80% · 🥇 umiesz wszystko i 80% opanowane (3 razy dobrze z rzędu)</p>
+  <p class="trophy hidden" id="trophy">🏆 Wszystkie tematy na złoto – jesteś gotowy na sprawdzian!</p>
   <div id="dirBox" class="hidden"><div class="lbl">Kierunek fiszek</div>
   <div class="chips" id="dirs"></div></div>
   <p class="sub" id="total" style="margin-top:12px"></p>
@@ -281,12 +285,12 @@ const VIEWS=["home","setup","quiz","cards","lesson","res","stats","login"];
 const FIREBASE={apiKey:"AIzaSyDtSfIAYF6a4MtZotoGi0IOALvPcNtddOc",authDomain:"schoolapp-68048.firebaseapp.com",projectId:"schoolapp-68048",storageBucket:"schoolapp-68048.firebasestorage.app",messagingSenderId:"158859444503",appId:"1:158859444503:web:d2919888eb5a3a7ce7b752"};
 // Wersja = czas zbudowania (build.mjs wpisuje ją w miejsce __VER__ i zapisuje docs/version.json).
 // Strona porównuje swoją wersję z version.json; nowsza → pasek „Odśwież” (wczytuje stronę z ?v=…, z pominięciem pamięci przeglądarki).
-const VER="2026-12-06 15:50:57";
+const VER="2026-12-06 21:09:21";
 {const ok=!VER.startsWith("__");$("ver").textContent=ok?"Wersja z "+VER.slice(8,10)+"."+VER.slice(5,7)+"."+VER.slice(0,4)+", "+VER.slice(11,16):"Wersja robocza";
  let nv=null;const check=async()=>{if(!ok||!/^https?:$/.test(location.protocol))return;try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=(await r.json()).v;if(v&&v>VER){nv=v;$("newver").classList.remove("hidden")}}catch(e){}};
  $("newverGo").onclick=()=>{if(typeof flush==="function")try{flush()}catch(e){}location.replace(location.pathname+"?v="+encodeURIComponent(nv||Date.now())+location.hash)};
  check();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")check()})}
-const show=id=>{VIEWS.forEach(x=>$(x).classList.toggle("hidden",x!==id));if(id==="setup"&&T)showResume()};
+const show=id=>{VIEWS.forEach(x=>$(x).classList.toggle("hidden",x!==id));if(id==="setup"&&T){showResume();renderMedals()}};
 
 // ================= wczytywanie testów =================
 let INDEX=[],T=null,cfg=null;
@@ -331,7 +335,7 @@ function openTest(){
  total();loadStats();showResume();show("setup");}
 function chip(type,name,value,label,checked){const l=document.createElement("label"),i=document.createElement("input"),s=document.createElement("span");l.className="chip";i.type=type;i.name=name;i.value=value;i.checked=checked;s.textContent=label;l.append(i,s);return l}
 function readCfg(){cfg.topics=[...$("topics").querySelectorAll("input:checked")].map(x=>x.value);cfg.mode=($("modes").querySelector("input:checked")||{value:"train"}).value;cfg.dir=($("dirs").querySelector("input:checked")||{value:"pl"}).value}
-function total(){readCfg();
+function total(){readCfg();renderMedals();
  // fiszki: tylko działy oznaczone cards, bez długości, z kierunkiem
  const cm=cfg.mode==="cards";$("topics").querySelectorAll("label").forEach(l=>{const s=T.sections.find(s=>s.id===l.querySelector("input").value);l.classList.toggle("hidden",cm&&!(s&&s.cards))});
  const anyC=T.sections.some(s=>s.cards);$("dirBox").classList.toggle("hidden",!cm||!anyC);
@@ -633,6 +637,19 @@ function pOk(it){if(!it||!(it.r+it.w))return P_NEW;const s=it.s||0;
  if(it.d){const days=(Date.now()-it.d)/864e5;p*=Math.max(.8,1-.015*Math.max(0,days-2))}return p}
 // Prognoza pełnego sprawdzianu: z każdego działu n pytań × średnia szansa po jego kluczach (każdy klucz tak samo).
 const MASTER=3; // opanowane = tyle razy dobrze z rzędu (jak w learnW)
+// Medale tematów w ustawieniach (z tych samych kluczy sk co statystyki):
+// 🌱 zaczęte; 🥉 każdy klucz przećwiczony; 🥈 umie (ostatnio dobrze) ≥ 80%; 🥇 umie wszystko i opanowane ≥ 80%. 🏆 = wszystkie tematy na złoto.
+function medal(s){const keys=[...new Set(s.items.map(it=>it.sk||it.id))],k=keys.length,need=Math.ceil(k*.8);let seen=0,know=0,mast=0;
+ for(const x of keys){const it=ST.items[x];if(it&&it.r+it.w){seen++;if(it.s)know++;if((it.s||0)>=MASTER)mast++}}
+ if(!seen)return{m:"",t:"Jeszcze nie ćwiczone"};
+ if(seen<k)return{m:"🌱",t:`Zaczęte: przećwiczone ${seen} z ${k}. Brąz: przećwicz wszystkie.`};
+ if(know===k&&mast>=need)return{m:"🥇",t:"Złoto! Umiesz wszystko z tego tematu.",gold:1};
+ if(know>=need)return{m:"🥈",t:`Srebro: umiesz ${know} z ${k}. Złoto: umiesz wszystkie i ${need} opanowane (masz ${mast}).`};
+ return{m:"🥉",t:`Brąz: wszystko przećwiczone. Srebro: umiesz ${need} z ${k} (masz ${know}).`}}
+function renderMedals(){if(!T)return;let gold=0;
+ $("topics").querySelectorAll("label").forEach(l=>{const sec=T.sections.find(x=>x.id===l.querySelector("input").value);if(!sec)return;const md=medal(sec),sp=l.querySelector("span");
+  let e=sp.querySelector(".md");if(!e){e=document.createElement("em");e.className="md";sp.append(e)}e.textContent=md.m;e.classList.toggle("hidden",!md.m);l.title=md.t;if(md.gold)gold++});
+ $("trophy").classList.toggle("hidden",!T.sections.length||gold<T.sections.length)}
 function predict(){let exp=0,tot=0,seen=0,know=0,mast=0,weak=0,all=0;const secs=[];
  for(const s of T.sections){const keys=[...new Set(s.items.map(it=>it.sk||it.id))];let sum=0,sm=0,ss=0,sk=0;
   for(const k of keys){const it=ST.items[k];sum+=pOk(it);if(it&&it.r+it.w){ss++;if(it.s)sk++;else weak++;if((it.s||0)>=MASTER)sm++}}
