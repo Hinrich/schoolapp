@@ -17,6 +17,8 @@ Użytkownik zwykle przysyła zdjęcia stron podręcznika i mówi, które ćwicze
 4. `node tools/check.mjs` – musi zakończyć się „OK”. Napraw każdy zgłoszony problem.
 5. Zapytaj użytkownika o zgodę (powiedz, co zmieniono i co przetestowano, a czego nie), potem commit i push (GitHub Pages serwuje folder `docs/`). Bez wyraźnej zgody nie commituj.
 
+**Nazwy w interfejsie (jak w szkole):** cały test = **dział** („Wybierz dział”, „← Wszystkie działy”); jego części (`sections`) = **tematy** (ustawienia, statystyki). W kodzie i w tym pliku części nadal nazywają się działami/sekcjami.
+
 ## Jak działa apka (`app/index.html`)
 
 Jeden plik HTML (CSS + JS w środku, bez bibliotek). Wczytuje `tests/index.json` i `tests/<id>.json`; w wersji offline dane są wklejone w `<script id="embedded">` przez `build.mjs`.

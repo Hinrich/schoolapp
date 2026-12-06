@@ -37,7 +37,7 @@ h1{font-size:clamp(26px,5vw,38px);margin:0}
 <header>
   <div class="badge" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2z"/><path d="M8 8h6M8 12h6"/></svg></div>
   <div><h1 id="title">Nauka do sprawdzianów</h1><p class="sub" id="subtitle">Ćwiczenia, fiszki i lekcje. Przy błędzie dowiesz się, dlaczego.</p>
-  <button class="home-link hidden" id="homeLink" type="button">← Wszystkie tematy</button>
+  <button class="home-link hidden" id="homeLink" type="button">← Wszystkie działy</button>
   <p class="sub acct hidden" id="acct"></p></div>
 </header>
 
@@ -72,8 +72,8 @@ background-image:linear-gradient(90deg,transparent 40px,var(--red) 40px,var(--re
 </style>
 <div class="newver hidden" id="newver" role="status"><span>Jest nowa wersja strony.</span><button type="button" id="newverGo">Odśwież</button></div>
 <section class="paper" id="home">
-  <h2>Wybierz temat</h2>
-  <ul class="tests" id="testList"><li class="empty">Wczytuję listę tematów…</li></ul>
+  <h2>Wybierz dział</h2>
+  <ul class="tests" id="testList"><li class="empty">Wczytuję listę działów…</li></ul>
 </section>
 
 <section class="paper hidden" id="setup">
@@ -281,7 +281,7 @@ const VIEWS=["home","setup","quiz","cards","lesson","res","stats","login"];
 const FIREBASE={apiKey:"AIzaSyDtSfIAYF6a4MtZotoGi0IOALvPcNtddOc",authDomain:"schoolapp-68048.firebaseapp.com",projectId:"schoolapp-68048",storageBucket:"schoolapp-68048.firebasestorage.app",messagingSenderId:"158859444503",appId:"1:158859444503:web:d2919888eb5a3a7ce7b752"};
 // Wersja = czas zbudowania (build.mjs wpisuje ją w miejsce __VER__ i zapisuje docs/version.json).
 // Strona porównuje swoją wersję z version.json; nowsza → pasek „Odśwież” (wczytuje stronę z ?v=…, z pominięciem pamięci przeglądarki).
-const VER="2026-12-06 15:15:12";
+const VER="2026-12-06 15:20:25";
 {const ok=!VER.startsWith("__");$("ver").textContent=ok?"Wersja z "+VER.slice(8,10)+"."+VER.slice(5,7)+"."+VER.slice(0,4)+", "+VER.slice(11,16):"Wersja robocza";
  let nv=null;const check=async()=>{if(!ok||!/^https?:$/.test(location.protocol))return;try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=(await r.json()).v;if(v&&v>VER){nv=v;$("newver").classList.remove("hidden")}}catch(e){}};
  $("newverGo").onclick=()=>{if(typeof flush==="function")try{flush()}catch(e){}location.replace(location.pathname+"?v="+encodeURIComponent(nv||Date.now())+location.hash)};
@@ -303,16 +303,16 @@ function renderHome(){
  const ul=$("testList");ul.innerHTML="";
  INDEX.forEach(t=>{const li=document.createElement("li"),b=document.createElement("button"),bt=document.createElement("b"),sp=document.createElement("span");
   b.type="button";bt.textContent=t.title;sp.textContent=`${t.subtitle||""}${t.subtitle?" · ":""}${t.questions} ${plural(t.questions,"pytanie","pytania","pytań")} na sprawdzianie`;b.append(bt,sp);b.onclick=()=>{location.hash=t.id};li.append(b);ul.append(li)});
- if(!INDEX.length)ul.innerHTML='<li class="empty">Brak tematów.</li>';
+ if(!INDEX.length)ul.innerHTML='<li class="empty">Brak działów.</li>';
  show("home");}
 async function route(){
  const id=decodeURIComponent(location.hash.slice(1));
  const meta=INDEX.find(t=>t.id===id);
  if(!meta){if(INDEX.length===1&&!id){location.hash=INDEX[0].id;return}renderHome();return}
- try{T=await loadTest(id)}catch(e){renderHome();$("testList").insertAdjacentHTML("afterbegin",'<li class="warn">Nie udało się wczytać tematu.</li>');return}
+ try{T=await loadTest(id)}catch(e){renderHome();$("testList").insertAdjacentHTML("afterbegin",'<li class="warn">Nie udało się wczytać działu.</li>');return}
  openTest();}
 addEventListener("hashchange",route);
-(async()=>{try{INDEX=await loadIndex()}catch(e){$("testList").innerHTML='<li class="warn">Nie udało się wczytać listy tematów.</li>';return}route()})();
+(async()=>{try{INDEX=await loadIndex()}catch(e){$("testList").innerHTML='<li class="warn">Nie udało się wczytać listy działów.</li>';return}route()})();
 $("homeLink").onclick=()=>{location.hash="";renderHome()};
 
 // ================= ustawienia testu =================
@@ -335,7 +335,7 @@ function total(){readCfg();
  // fiszki: tylko działy oznaczone cards, bez długości, z kierunkiem
  const cm=cfg.mode==="cards";$("topics").querySelectorAll("label").forEach(l=>{const s=T.sections.find(s=>s.id===l.querySelector("input").value);l.classList.toggle("hidden",cm&&!(s&&s.cards))});
  const anyC=T.sections.some(s=>s.cards);$("dirBox").classList.toggle("hidden",!cm||!anyC);
- $("lesBox").classList.toggle("hidden",!cm||!T.sections.some(s=>s.lesson));$("topLbl").textContent=cm?"Fiszki ze słówek – tematy":"Tematy";
+ $("lesBox").classList.toggle("hidden",!cm||!T.sections.some(s=>s.lesson));$("topLbl").textContent=cm?"Fiszki – tematy":"Tematy";
  $("topics").classList.toggle("hidden",cm&&!anyC);$("start").classList.toggle("hidden",cm&&!anyC);$("start").textContent=cm?"Zacznij fiszki":"Zaczynamy!";
  if(cm){const f=cardInfo(cardList());$("total").textContent=f.all?`Fiszek: ${f.all}. Do powtórki dziś: ${f.due}, nowych: ${f.nw}, umiesz już: ${f.know}. Jedna seria to najwyżej ${CARDS} kart.`:"Zaznacz przynajmniej jeden temat.";return}const sel=T.sections.filter(s=>cfg.topics.includes(s.id));$("total").textContent=sel.length?(n=>`Razem ${n} ${plural(n,"pytanie","pytania","pytań")}: `)(sel.reduce((a,s)=>a+quota(s),0))+sel.map(s=>`${s.name} ${quota(s)}`).join(", ")+". To, co sprawiało problem, losuje się częściej (w treningu).":""}
 $("setup").addEventListener("change",total);
@@ -543,7 +543,7 @@ function renderSlide(){const{s,k}=ls,sl=s.lesson[k],n=s.lesson.length,b=$("lsSli
   if(T.lang){const sb=el("button","say sm",SPK),txt=fx.replace(/\*\*/g,"");sb.type="button";sb.title="Posłuchaj";sb.setAttribute("aria-label","Posłuchaj: "+txt);sb.onclick=()=>speak(txt,sb);li.append(sb)}ul.append(li)}b.append(ul)}
  if(sl.tip)b.append(el("p","tip","💡 "+md(sl.tip)));
  $("lsPrev").style.visibility=k?"visible":"hidden";
- $("lsNext").textContent=k<n-1?"Dalej →":ls.from==="quiz"?"Wróć do testu":"Spróbuj – ćwiczenia z tego działu"}
+ $("lsNext").textContent=k<n-1?"Dalej →":ls.from==="quiz"?"Wróć do testu":"Spróbuj – ćwiczenia z tego tematu"}
 function lessonClose(){if(ls&&ls.from==="quiz"){show("quiz");$("next").focus({preventScroll:true})}else{show("setup");total()}}
 $("lsPrev").onclick=()=>{if(ls.k>0){ls.k--;renderSlide()}};
 $("lsNext").onclick=()=>{if(ls.k<ls.s.lesson.length-1){ls.k++;renderSlide();return}
@@ -654,8 +654,8 @@ function renderStats(){
  if(ex.length){const p=h("p",null,"sub");p.textContent="Próbne sprawdziany: "+ex.map(x=>`${x.d.slice(5,10).split("-").reverse().join(".")} ${Math.round(x.s/x.n*100)}%${x.p!=null?` (prognoza ${x.p}%)`:""}`).join(" · ");rd.append(p)}
  else rd.append(h("p","Najpewniejsza miara to próbny sprawdzian: w ustawieniach wybierz tryb „Sprawdzian”.","sub"));
  rd.append(h("p","To szacunek z ostatnich odpowiedzi: „umie” = ostatnio dobrze, „opanowane” = co najmniej 3 razy dobrze z rzędu, „do poprawy” = ostatnio źle.","sub"));b.append(rd);
- b.append(h("h3","Działy"));
- const tb=h("table",null,"rt"),hr=h("tr");[["Dział","Dział",""],["Gotowość","Gotowość","g"],["Przećwiczone","Było","n"],["Umie","Umie","n"],["Opanowane","Opan.","n"]].forEach(([t,sh,c])=>{const th=h("th",null,c);th.append(h("span",t,"full"),h("span",sh,"short"));hr.append(th)});
+ b.append(h("h3","Tematy"));
+ const tb=h("table",null,"rt"),hr=h("tr");[["Temat","Temat",""],["Gotowość","Gotowość","g"],["Przećwiczone","Było","n"],["Umie","Umie","n"],["Opanowane","Opan.","n"]].forEach(([t,sh,c])=>{const th=h("th",null,c);th.append(h("span",t,"full"),h("span",sh,"short"));hr.append(th)});
  const thd=h("thead");thd.append(hr);const tbd=h("tbody");tb.append(thd,tbd);
  P.secs.slice().sort((x,y)=>x.p-y.p).forEach(t=>{const p=Math.round(t.p*100),tr=h("tr");
   const bar=h("div",null,"track"),i=document.createElement("i");i.style.width=p+"%";i.style.background=p>=80?"var(--ok)":p>=50?"#f2b21b":"var(--bad)";bar.append(i);
