@@ -138,13 +138,13 @@ export default {
   accents: ["é","è","ê","à","â","ç","œ","'"],
   grading: [[90,"celujący (6)"],[75,"bardzo dobry (5)"],[60,"dobry (4)"],[45,"dostateczny (3)"],[30,"dopuszczający (2)"],[0,"niedostateczny (1)"]],
   sections: [
-    { id:"subj", name:"Przedmioty", n:6, items: vocab(SUBJ, { prefix:"vs", articles:ARTICLES, hint:vhint }) },
-    { id:"food", name:"Jedzenie", n:8, items: vocab(FOOD, { prefix:"vf", articles:ARTICLES, hint:vhint }) },
-    { id:"dish", name:"Dania", n:3, items: vocab(DISH, { prefix:"vd", articles:DART, hint:"Napisz po francusku, razem z rodzajnikiem (un, une)." }) },
+    { id:"subj", name:"Przedmioty", n:6, cards:true, items: vocab(SUBJ, { prefix:"vs", articles:ARTICLES, hint:vhint }) },
+    { id:"food", name:"Jedzenie", n:8, cards:true, items: vocab(FOOD, { prefix:"vf", articles:ARTICLES, hint:vhint }) },
+    { id:"dish", name:"Dania", n:3, cards:true, items: vocab(DISH, { prefix:"vd", articles:DART, hint:"Napisz po francusku, razem z rodzajnikiem (un, une)." }) },
     { id:"part", name:"Du, de la, des", n:12, items: partItems },
     { id:"neg", name:"Przeczenie", n:3, items: negItems },
     { id:"conj", name:"Odmiana", n:8, items: conj(VERBS, PERS, PLAB, { subject }) },
     { id:"like", name:"Co lubię", n:4, items: likeItems },
-    { id:"phr", name:"Zwroty", n:7, items: phrases(PHR, { prefix:"f", hint:"Napisz to zdanie po francusku." }) },
+    { id:"phr", name:"Zwroty", n:7, cards:true, items: phrases(PHR, { prefix:"f", hint:"Napisz to zdanie po francusku." }) },
   ],
 };

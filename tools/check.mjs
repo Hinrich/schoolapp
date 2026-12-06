@@ -21,6 +21,7 @@ for (const f of (await readdir(dir)).filter(f => f.endsWith(".json") && f !== "i
       if (g.ok) { bad++; console.log(`✗ ${t.id}/${q.id}: błąd „${x}” jest uznany za poprawny`); }
       else if (!g.why) { bad++; console.log(`✗ ${t.id}/${q.id}: brak wyjaśnienia dla „${x}”`); }
     }
+    if (q.cs && q.a[0] !== q.a[0].toLowerCase() && grade(q, q.a[0].toLowerCase()).ok) { bad++; console.log(`✗ ${t.id}/${q.id}: pytanie z wielkimi literami przyjmuje odpowiedź małymi literami`); }
     if (!q.good && !q.rule) { bad++; console.log(`✗ ${t.id}/${q.id}: brak good/rule`); }
   }
 }

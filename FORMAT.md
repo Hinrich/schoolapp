@@ -29,6 +29,7 @@ Silnika (`app/index.html`) nie trzeba zmieniać, żeby dodać test.
 ```
 
 - `n` – ile pytań z tego działu losuje pełny test (tyle, ile na kartce do druku). Krótki test bierze połowę.
+- `cards: true` – z tego działu powstają fiszki (tryb „Fiszki”). Dawaj to działom ze słówkami i zwrotami, nie gramatyce. Przód karty = `q` bez cudzysłowów „”, tył = `a[0]`; inaczej pole `card` w pytaniu.
 - Pytania losowane są z `items`; w treningu częściej te, z którymi były błędy (statystyki per `sk`).
 
 ## Pytanie (item)
@@ -48,6 +49,8 @@ Silnika (`app/index.html`) nie trzeba zmieniać, żeby dodać test.
 | `sl` | | etykieta w statystykach, np. `boire: nous → buvons` |
 | `wt` | | waga losowania (domyślnie 1), gdy w dziale są pytania różnych rodzajów w różnych ilościach |
 | `say` | | tekst do wymowy, jeśli ma być inny niż domyślny |
+| `cs` | | `true` = liczą się wielkie litery (np. imiona, nazwy miejsc); odpowiedź poprawna poza wielkością liter jest błędem z podpowiedzią, które słowa poprawić |
+| `card` | | fiszka inna niż domyślna: `{"f": "przód (po polsku)", "b": "tył (w języku obcym)"}` |
 
 ## Jak strona sprawdza odpowiedź
 

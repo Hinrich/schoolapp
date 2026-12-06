@@ -73,10 +73,12 @@ background-image:linear-gradient(90deg,transparent 40px,var(--red) 40px,var(--re
   <h2>Ustaw test</h2>
   <div class="lbl">Tematy</div>
   <div class="chips" id="topics"></div>
-  <div class="lbl">Długość</div>
-  <div class="chips" id="counts"></div>
+  <div id="cntBox"><div class="lbl">Długość</div>
+  <div class="chips" id="counts"></div></div>
   <div class="lbl">Tryb</div>
   <div class="chips" id="modes"></div>
+  <div id="dirBox" class="hidden"><div class="lbl">Kierunek fiszek</div>
+  <div class="chips" id="dirs"></div></div>
   <p class="sub" id="total" style="margin-top:12px"></p>
   <p class="warn hidden" id="warn">Zaznacz przynajmniej jeden temat.</p>
   <div class="row"><button class="go" id="start">Zaczynamy!</button><button class="ghost" id="statsBtn" type="button">Statystyki</button></div>
@@ -121,6 +123,34 @@ background-image:linear-gradient(90deg,transparent 40px,var(--red) 40px,var(--re
   <button class="next hidden" id="next">Dalej →</button>
   <p class="keys">Enter sprawdza odpowiedź, a potem przechodzi dalej. Przyciski z literami wstawiają znaki z akcentami.</p>
   <div class="exitrow"><button class="exit" id="exit" type="button">Wyjdź</button></div>
+</section>
+
+<style>
+.card{display:block;width:100%;min-height:210px;margin:4px 0 0;padding:30px 18px 22px;border-radius:18px;border:2px solid var(--rule);background:var(--paper);text-align:center;box-shadow:0 6px 0 var(--rule)}
+.card:hover{border-color:var(--blue)}
+.card .cf{font-family:Fredoka,sans-serif;font-size:clamp(26px,6vw,38px);font-weight:600;line-height:1.15;text-wrap:balance}
+.card .cb{margin-top:18px;padding-top:16px;border-top:2px dashed var(--rule);font-family:Fredoka,sans-serif;font-size:clamp(24px,5.5vw,34px);font-weight:600;line-height:1.15;color:var(--blue);text-wrap:balance}
+.card .ch{margin-top:16px;color:var(--soft);font-size:15px;font-weight:600}
+.cbtns{display:flex;gap:10px;margin-top:18px}.cbtns button{flex:1}
+.cno{border-color:var(--bad);color:var(--bad)}
+.cyes{background:var(--ok);box-shadow:0 4px 0 color-mix(in srgb,var(--ok) 60%,#000)}
+</style>
+<section class="paper hidden" id="cards">
+  <div class="top"><span class="tag" id="cdTag"></span><span id="cdNum"></span></div>
+  <div class="bar"><i id="cdBar"></i></div>
+  <div id="cdPlay">
+    <button class="card" id="cdCard" type="button"><div class="cf" id="cdFront"></div><div class="cb hidden" id="cdBack"></div><div class="ch" id="cdHint">Pomyśl, jak to będzie. Potem dotknij karty.</div></button>
+    <div id="cdSay"></div>
+    <div class="cbtns hidden" id="cdBtns"><button class="ghost cno" id="cdNo" type="button">Jeszcze nie</button><button class="go cyes" id="cdYes" type="button">Umiem</button></div>
+    <p class="keys">Spacja odwraca kartę. Strzałka w lewo = „Jeszcze nie”, w prawo = „Umiem”. „Umiem” = karta wróci za kilka dni, „Jeszcze nie” = wróci za chwilę.</p>
+  </div>
+  <div id="cdEnd" class="hidden">
+    <h2 id="cdETitle"></h2>
+    <p id="cdESum"></p>
+    <p class="sub" id="cdEInfo"></p>
+    <div class="row"><button class="go" id="cdAgain" type="button">Kolejne fiszki</button><button class="ghost" id="cdBack" type="button">Zmień ustawienia</button></div>
+  </div>
+  <div class="exitrow" id="cdExitRow"><button class="exit" id="cdExit" type="button">Wyjdź</button></div>
 </section>
 
 <style>
@@ -203,7 +233,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const norm=s=>String(s).toLowerCase().replace(/[’‘`´]/g,"'").replace(/œ/g,"oe").replace(/æ/g,"ae").replace(/[.!?,…;:„”"«»“]/g," ").replace(/'\s+/g,"'").replace(/\s+/g," ").trim();
 const loose=s=>norm(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/['\s-]/g,"");
 const store={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const VIEWS=["home","setup","quiz","res","stats","login"];
+const VIEWS=["home","setup","quiz","cards","res","stats","login"];
 // Konto do synchronizacji wyników między urządzeniami (Firebase, e-mail + hasło).
 // Wklej tu obiekt firebaseConfig z konsoli Firebase; null = bez logowania, tylko ta przeglądarka.
 const FIREBASE={apiKey:"AIzaSyDtSfIAYF6a4MtZotoGi0IOALvPcNtddOc",authDomain:"schoolapp-68048.firebaseapp.com",projectId:"schoolapp-68048",storageBucket:"schoolapp-68048.firebasestorage.app",messagingSenderId:"158859444503",appId:"1:158859444503:web:d2919888eb5a3a7ce7b752"};
@@ -244,12 +274,18 @@ function openTest(){
  cfg=store.get("cfg:"+T.id)||{topics:T.sections.map(s=>s.id),count:"full",mode:"train"};
  $("topics").innerHTML="";T.sections.forEach(s=>$("topics").append(chip("checkbox","topic",s.id,s.name,cfg.topics.includes(s.id))));
  $("counts").innerHTML="";[["full","Pełny – jak test na kartce"],["half","Krótki – połowa"]].forEach(([v,l])=>$("counts").append(chip("radio","cnt",v,l,cfg.count===v)));
- $("modes").innerHTML="";[["train","Trening – wyjaśnienia po każdym pytaniu"],["exam","Sprawdzian – ocena i omówienie na końcu"]].forEach(([v,l])=>$("modes").append(chip("radio","mode",v,l,(cfg.mode||"train")===v)));
+ const hasCards=T.sections.some(s=>s.cards);if(cfg.mode==="cards"&&!hasCards)cfg.mode="train";
+ $("modes").innerHTML="";[["train","Trening – wyjaśnienia po każdym pytaniu"],["exam","Sprawdzian – ocena i omówienie na końcu"],...(hasCards?[["cards","Fiszki – odwracasz kartę i sam oceniasz"]]:[])].forEach(([v,l])=>$("modes").append(chip("radio","mode",v,l,(cfg.mode||"train")===v)));
+ const ln=langName();$("dirs").innerHTML="";[["pl",`polski → ${ln}`],["fx",`${ln} → polski`]].forEach(([v,l])=>$("dirs").append(chip("radio","dir",v,l,(cfg.dir||"pl")===v)));
  $("acc").innerHTML="";(T.accents||[]).forEach(c=>{const b=document.createElement("button");b.type="button";b.dataset.c=c;b.textContent=c;$("acc").append(b)});
  total();loadStats();show("setup");}
 function chip(type,name,value,label,checked){const l=document.createElement("label"),i=document.createElement("input"),s=document.createElement("span");l.className="chip";i.type=type;i.name=name;i.value=value;i.checked=checked;s.textContent=label;l.append(i,s);return l}
-function readCfg(){cfg.topics=[...$("topics").querySelectorAll("input:checked")].map(x=>x.value);cfg.count=($("counts").querySelector("input:checked")||{value:"full"}).value;cfg.mode=($("modes").querySelector("input:checked")||{value:"train"}).value}
-function total(){readCfg();const sel=T.sections.filter(s=>cfg.topics.includes(s.id));$("total").textContent=sel.length?`Razem ${sel.reduce((a,s)=>a+quota(s),0)} pytań: `+sel.map(s=>`${s.name} ${quota(s)}`).join(", ")+". To, co sprawiało problem, losuje się częściej (w treningu).":""}
+function readCfg(){cfg.topics=[...$("topics").querySelectorAll("input:checked")].map(x=>x.value);cfg.count=($("counts").querySelector("input:checked")||{value:"full"}).value;cfg.mode=($("modes").querySelector("input:checked")||{value:"train"}).value;cfg.dir=($("dirs").querySelector("input:checked")||{value:"pl"}).value}
+function total(){readCfg();
+ // fiszki: tylko działy oznaczone cards, bez długości, z kierunkiem
+ const cm=cfg.mode==="cards";$("topics").querySelectorAll("label").forEach(l=>{const s=T.sections.find(s=>s.id===l.querySelector("input").value);l.classList.toggle("hidden",cm&&!(s&&s.cards))});
+ $("cntBox").classList.toggle("hidden",cm);$("dirBox").classList.toggle("hidden",!cm);
+ if(cm){const f=cardInfo(cardList());$("total").textContent=f.all?`Fiszek: ${f.all}. Do powtórki dziś: ${f.due}, nowych: ${f.nw}, umiesz już: ${f.know}. Jedna seria to najwyżej ${CARDS} kart.`:"Zaznacz przynajmniej jeden temat.";return}const sel=T.sections.filter(s=>cfg.topics.includes(s.id));$("total").textContent=sel.length?`Razem ${sel.reduce((a,s)=>a+quota(s),0)} pytań: `+sel.map(s=>`${s.name} ${quota(s)}`).join(", ")+". To, co sprawiało problem, losuje się częściej (w treningu).":""}
 $("setup").addEventListener("change",total);
 
 // ================= losowanie =================
@@ -278,7 +314,12 @@ function build(){
 function grade(q,raw){
  const t0=norm(raw);if(!t0)return{ok:false,why:"Nic nie zostało wpisane."};
  const t=q.strip?t0.replace(new RegExp(q.strip),""):t0,cands=q.a.map(norm);
- if(cands.includes(t)||cands.includes(t0))return{ok:true};
+ if(cands.includes(t)||cands.includes(t0)){if(!q.cs)return{ok:true};
+  // cs: liczą się też wielkie litery (np. imiona, nazwy miejsc)
+  const k=s=>String(s).replace(/[’‘`´]/g,"'").replace(/[.!?,…;:„”"«»“]/g," ").replace(/\s+/g," ").trim();
+  if(q.a.some(a=>k(a)===k(raw)))return{ok:true};
+  const A=k(q.a[0]).split(" "),U=k(raw).split(" "),fix=A.filter((w,j)=>U[j]!=null&&U[j]!==w&&U[j].toLowerCase()===w.toLowerCase());
+  return{ok:false,why:"Wielką literą piszemy początek zdania, imiona, nazwy miejsc i słowo I (ja)."+(fix.length?" Popraw: "+fix.join(", ")+".":"")}}
  const m=q.m||[];
  const d=m.find(([x])=>norm(x)===t||norm(x)===t0);if(d)return{ok:false,why:d[1]};
  if(q.a.some(a=>loose(a)===loose(t)||loose(a)===loose(t0)))return{ok:false,near:true,why:"Prawie dobrze! Sprawdź akcenty i apostrofy."};
@@ -339,7 +380,8 @@ function results(){
   add("mq",w.q.q);add("you","Twoja odpowiedź: "+w.you);add("cor","Poprawnie: "+w.q.a[0]);add("",w.why);$("rlist").appendChild(li)});
  $("redo").classList.toggle("hidden",!wrong.length);show("res");$("res").scrollIntoView({block:"start",behavior:"smooth"});}
 
-$("start").onclick=()=>{readCfg();if(!cfg.topics.length){$("warn").classList.remove("hidden");return}
+$("start").onclick=()=>{readCfg();if(cfg.mode==="cards"){const ok=cardList().length;$("warn").classList.toggle("hidden",!!ok);if(ok){store.set("cfg:"+T.id,cfg);startCards()}return}
+ if(!cfg.topics.length){$("warn").classList.remove("hidden");return}
  $("warn").classList.add("hidden");store.set("cfg:"+T.id,cfg);exam=cfg.mode==="exam";start(build(),exam)};
 $("form").addEventListener("submit",e=>{e.preventDefault();check()});
 $("next").onclick=next;
@@ -355,10 +397,62 @@ $("redo").onclick=()=>start(shuffle(wrong.map(w=>w.q)),false);
 $("back").onclick=()=>show("setup");
 $("exit").onclick=()=>{const done=i+(answered?1:0);qs=qs.slice(0,done);if(!firstOnly().length){show("setup");return}results()};
 
+// ================= fiszki =================
+// Pudełka (Leitner): nowa karta 0; „Umiem” → następne pudełko, „Jeszcze nie” → pudełko 1 i karta wraca w tej serii.
+// Pudełko b oznacza powtórkę za BOX_DAYS[b] dni (liczone od północy). Stan w ST.cards[id] = {b, due, t}.
+// Fiszki nie zmieniają statystyk pytań (ST.items) ani gotowości do sprawdzianu.
+const CARDS=20,CARD_GAP=3,CARD_REP=3,BOX_DAYS=[0,0,1,3,7,14],DAY=864e5;
+const LANGS={fr:"francuski",en:"angielski",de:"niemiecki",es:"hiszpański",it:"włoski"};
+const langName=()=>LANGS[(T.lang||"").slice(0,2)]||"obcy";
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+function cardList(){const rev=cfg.dir==="fx",out=[];
+ for(const s of T.sections.filter(s=>s.cards&&cfg.topics.includes(s.id)))for(const it of s.items){
+  const c=it.card||{f:it.q.replace(/[„”]/g,"").trim(),b:it.a[0]};out.push({id:it.id+(rev?"~r":""),f:rev?c.b:c.f,b:rev?c.f:c.b,say:c.b,rev,sec:s.name})}
+ return out}
+const cst=id=>(ST.cards||{})[id];
+function cardInfo(list){const now=Date.now();let due=0,nw=0,know=0,soon=0;
+ for(const c of list){const x=cst(c.id);if(!x||!x.b){nw++;continue}if(x.due<=now)due++;if(x.b>=2)know++;if(x.due<today0()+2*DAY)soon++}
+ return{due,nw,know,soon,all:list.length}}
+let cq=[],ci=0,cflip=false,cpractice=false,cres={yes:0,no:0};
+function startCards(){const all=cardList(),now=Date.now();
+ const due=all.filter(c=>{const x=cst(c.id);return x&&x.b&&x.due<=now}).sort((a,b)=>cst(a.id).b-cst(b.id).b||cst(a.id).due-cst(b.id).due);
+ const fresh=shuffle(all.filter(c=>{const x=cst(c.id);return!x||!x.b}));
+ let list=[...due,...fresh].slice(0,CARDS);cpractice=!list.length;
+ // wszystko powtórzone na dziś: dodatkowa powtórka, która nie zmienia pudełek
+ if(cpractice)list=shuffle(all).sort((a,b)=>cst(a.id).due-cst(b.id).due).slice(0,CARDS);
+ cq=shuffle(list.slice(0,due.length)).concat(list.slice(due.length)).map(c=>({...c,rep:0}));ci=0;cres={yes:0,no:0};
+ show("cards");$("cdPlay").classList.remove("hidden");$("cdEnd").classList.add("hidden");$("cdExitRow").classList.remove("hidden");renderCard();$("cards").scrollIntoView({block:"start",behavior:"smooth"})}
+function cardSay(c){const d=$("cdSay");d.innerHTML="";if(!T.lang)return;const b=document.createElement("button");b.type="button";b.className="say";b.innerHTML=SPK;b.title=c.say;b.onclick=()=>speak(c.say,b);d.append(b)}
+function renderCard(){const c=cq[ci];cflip=false;
+ $("cdTag").textContent=(cpractice?"Dodatkowa powtórka · ":c.rep?"Jeszcze raz · ":"")+c.sec;
+ $("cdNum").textContent=`Karta ${ci+1} z ${cq.length}`;$("cdBar").style.width=(ci/cq.length*100)+"%";
+ $("cdFront").textContent=c.f;$("cdBack").textContent=c.b;$("cdBack").classList.add("hidden");$("cdHint").classList.remove("hidden");
+ $("cdBtns").classList.add("hidden");$("cdSay").innerHTML="";if(c.rev)cardSay(c)}
+function flipCard(){if(cflip||!cq[ci])return;cflip=true;const c=cq[ci];
+ $("cdBack").classList.remove("hidden");$("cdHint").classList.add("hidden");$("cdBtns").classList.remove("hidden");if(!c.rev)cardSay(c)}
+function answerCard(ok){if(!cflip)return;const c=cq[ci];
+ if(!c.rep)ok?cres.yes++:cres.no++;
+ if(!cpractice){const C=ST.cards||(ST.cards={}),x=C[c.id]||{b:0,due:0};
+  if(ok){x.b=c.failed?2:Math.min(5,Math.max(1,x.b)+1);x.due=today0()+BOX_DAYS[x.b]*DAY}else{x.b=1;x.due=Date.now()}
+  x.t=Date.now();C[c.id]=x;persist()}
+ if(!ok&&c.rep<CARD_REP)cq.splice(Math.min(cq.length,ci+1+CARD_GAP),0,{...c,rep:c.rep+1,failed:true});
+ ci++;if(ci<cq.length)renderCard();else endCards()}
+function endCards(){const f=cardInfo(cardList()),n=cres.yes+cres.no;
+ $("cdPlay").classList.add("hidden");$("cdExitRow").classList.add("hidden");$("cdEnd").classList.remove("hidden");$("cdBar").style.width="100%";
+ $("cdNum").textContent=`Ocenione karty: ${n}`;$("cdETitle").textContent=n&&!cres.no?"Wszystkie umiesz!":"Koniec serii";
+ $("cdESum").textContent=n?`Umiem: ${cres.yes}, jeszcze nie: ${cres.no}.`:"Nie oceniono żadnej karty.";
+ $("cdEInfo").textContent=(cpractice?"To była dodatkowa powtórka – pudełka się nie zmieniły. ":"")+`Umiesz już ${f.know} z ${f.all} kart. `+(f.due+f.nw?`Na dziś zostało: ${f.due} do powtórki i ${f.nw} nowych.`:`Na dziś wszystko powtórzone! Jutro do powtórki: ${f.soon}.`);
+ $("cards").scrollIntoView({block:"start",behavior:"smooth"})}
+$("cdCard").onclick=flipCard;$("cdYes").onclick=()=>answerCard(true);$("cdNo").onclick=()=>answerCard(false);
+$("cdExit").onclick=endCards;$("cdAgain").onclick=startCards;$("cdBack").onclick=()=>{show("setup");total()};
+document.addEventListener("keydown",e=>{if($("cards").classList.contains("hidden")||$("cdPlay").classList.contains("hidden")||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key===" "||e.key==="Enter"){if(!cflip){e.preventDefault();flipCard()}}
+ else if(e.key==="ArrowLeft"&&cflip){e.preventDefault();answerCard(false)}else if(e.key==="ArrowRight"&&cflip){e.preventDefault();answerCard(true)}});
+
 // ================= statystyki =================
 // Zapis: zawsze pamięć przeglądarki, a dodatkowo konto Claude (na claude.ai, db prywatnie dla każdej osoby)
 // albo konto Firebase (poza claude.ai, po zalogowaniu e-mailem i hasłem).
-let ST={items:{},hist:[]},ref=null,refWho="",saving=false,dirty=false,saveT=null,dbp=null;
+let ST={items:{},hist:[],cards:{}},ref=null,refWho="",saving=false,dirty=false,saveT=null,dbp=null;
 const lkey=()=>"stats:"+T.id;
 const canFb=()=>!!FIREBASE&&!(window.claude&&window.claude.use)&&/^https?:$/.test(location.protocol);
 let fbp=null,fbUid=null;
@@ -373,19 +467,20 @@ const getDb=()=>dbp||(dbp=(async()=>{try{
   // setDoc czeka na serwer; bez internetu Firestore trzyma zapis w kolejce, więc nie blokujemy kolejnych zapisów
   return{get:async()=>{const x=await f.fs.getDoc(r);return{exists:x.exists(),data:()=>x.data()}},set:v=>Promise.race([f.fs.setDoc(r,v),new Promise(ok=>setTimeout(ok,5000))])}}};
 }catch(e){return null}})());
-function merge(a,b){const out={items:{...(a.items||{})},hist:[...(a.hist||[])]};
+function merge(a,b){const out={items:{...(a.items||{})},hist:[...(a.hist||[])],cards:{...(a.cards||{})}};
+ for(const[k,v]of Object.entries(b.cards||{})){const o=out.cards[k];if(!o||(v.t||0)>(o.t||0))out.cards[k]=v}
  for(const[k,v]of Object.entries(b.items||{})){const o=out.items[k];if(!o||(v.r+v.w)>(o.r+o.w))out.items[k]=v}
  const seen=new Set(out.hist.map(h=>h.d+h.s+h.n));for(const h of b.hist||[])if(!seen.has(h.d+h.s+h.n))out.hist.push(h);
  out.hist.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);out.hist=out.hist.slice(-30);return out}
 async function loadStats(){
- const tid=T.id;ref=null;const s=store.get(lkey());ST=s&&s.items?{items:s.items,hist:s.hist||[]}:{items:{},hist:[]};srcNote();
+ const tid=T.id;ref=null;const s=store.get(lkey());ST=s&&s.items?{items:s.items,hist:s.hist||[],cards:s.cards||{}}:{items:{},hist:[],cards:{}};srcNote();
  const c=await getDb();if(!c||!T||T.id!==tid){srcNote();return}
  try{const r=c.doc(tid),snap=await r.get();if(!T||T.id!==tid)return;ref=r;refWho=c.who;
-  const hadLocal=Object.keys(ST.items).length>0;
+  const hadLocal=Object.keys(ST.items).length+Object.keys(ST.cards).length>0;
   if(snap.exists)ST=merge(JSON.parse(JSON.stringify(snap.data())),ST);
   if(hadLocal)persist();else store.set(lkey(),ST);
  }catch(e){ref=null}
- srcNote();if(!$("stats").classList.contains("hidden"))renderStats();}
+ srcNote();if(!$("stats").classList.contains("hidden"))renderStats();if(!$("setup").classList.contains("hidden"))total();}
 const srcNote=()=>{$("stSrc").textContent=!ref?(canFb()?"Wyniki zapisują się tylko w tej przeglądarce. Zaloguj się (u góry strony), żeby były takie same na każdym urządzeniu.":"Wyniki zapisują się tylko w tej przeglądarce.")
  :refWho?`Wyniki zapisują się na koncie ${refWho} i są widoczne na każdym urządzeniu po zalogowaniu.`:"Wyniki zapisują się na koncie Claude, na którym otwarto tę stronę, i są widoczne na każdym urządzeniu z tym kontem."};
 function persist(){store.set(lkey(),ST);if(!ref)return;dirty=true;clearTimeout(saveT);saveT=setTimeout(flush,1200)}
@@ -473,7 +568,7 @@ const openStats=()=>{renderStats();show("stats");$("stats").scrollIntoView({bloc
 $("statsBtn").onclick=openStats;$("statsBtn2").onclick=openStats;$("stBack").onclick=()=>show("setup");$("stPractice").onclick=practiceHard;
 let clr=0;$("stClear").onclick=()=>{const b=$("stClear");
  if(!clr){clr=1;b.textContent="Na pewno? Kliknij jeszcze raz";setTimeout(()=>{clr=0;b.textContent="Wyczyść statystyki"},4000);return}
- clr=0;b.textContent="Wyczyść statystyki";ST={items:{},hist:[]};persist();renderStats()};
+ clr=0;b.textContent="Wyczyść statystyki";ST={items:{},hist:[],cards:{}};persist();renderStats()};
 }
 </script>
 </body>
