@@ -12,7 +12,17 @@ const W = (w, art, pl, extra = {}) => ({ w, art, pl, a: ARTICLES[art].form(w), .
 
 const SUBJ = [W("français","le","francuski"), W("anglais","l'","angielski"), W("espagnol","l'","hiszpański"), W("mathématiques","les","matematyka"), W("sciences","les","przyroda"), W("histoire","l'","historia"), W("géographie","la","geografia"), W("musique","la","muzyka"), W("sport","le","WF"), W("art plastique","l'","plastyka")];
 const FOOD = [W("poisson","le","ryba"), W("poulet","le","kurczak"), W("riz","le","ryż"), W("pain","le","chleb"), W("yaourt","le","jogurt"), W("fruit","le","owoc"), W("orange","l'","pomarańcza"), W("salade de tomates","la","sałatka z pomidorów"), W("eau","l'","woda"), W("œufs","les","jajka"), W("frites","les","frytki"), W("pâtes","les","makaron")];
-const DISH = [W("pizza","la","pizza"), W("hamburger","le","hamburger"), W("spaghettis","les","spaghetti",{alt:["les spaghetti"]}), W("sandwich","le","kanapka"), W("couscous","le","kuskus")];
+// Dział „Dania”: rodzajnik nieokreślony (un, une)
+const DART = {
+  "un":  { form: w => "un " + w,  why: () => "„un” jest dla rodzaju męskiego.", good: "Rodzajnik un, bo to słowo rodzaju męskiego." },
+  "une": { form: w => "une " + w, why: () => "„une” jest dla rodzaju żeńskiego.", good: "Rodzajnik une, bo to słowo rodzaju żeńskiego." },
+  "le":  { form: w => "le " + w,  why: () => "Dania podajemy z un albo une, a nie z le." },
+  "la":  { form: w => "la " + w,  why: () => "Dania podajemy z un albo une, a nie z la." },
+};
+const D = (w, art, pl) => ({ w, art, pl, a: DART[art].form(w) });
+const DISH = [D("pizza","une","pizza"), D("hamburger","un","hamburger"), D("sandwich","un","kanapka")];
+// pozostałe działy (du/de la/des, przeczenie, co lubię): te same dania z le / la
+const MEALS = [W("pizza","la","pizza"), W("hamburger","le","hamburger"), W("sandwich","le","kanapka")];
 
 const PERS = [["je",0],["tu",1],["il",2],["elle",2],["on",2],["nous",3],["vous",4],["ils",5],["elles",5]];
 const PLAB = ["je","tu","il / elle / on","nous","vous","ils / elles"];
@@ -34,7 +44,7 @@ const subject = (p, form) => p === "je" && isVowel(form) ? "J'" : cap(p) + " ";
 // ---------- du, de la, des ----------
 const PART = { "le":"du", "la":"de la", "l'":"de l'", "les":"des" };
 const PWHY = { "du":"„du” stawiamy przed słowami z le (le poisson → du poisson)", "de la":"„de la” stawiamy przed słowami z la (la salade → de la salade)", "de l'":"„de l'” stawiamy tylko przed samogłoską (l'eau → de l'eau)", "des":"„des” stawiamy przed liczbą mnogą (les frites → des frites)" };
-const PNOUNS = [...FOOD.filter(n => !["fruit","orange"].includes(n.w)), ...DISH.filter(n => ["pizza","spaghettis","couscous"].includes(n.w))];
+const PNOUNS = [...FOOD.filter(n => !["fruit","orange"].includes(n.w)), ...MEALS.filter(n => n.w === "pizza")];
 const verbFor = n => n.w === "eau" ? "boire" : "manger";
 
 const partItems = PNOUNS.flatMap(n => PERS.map(([p, k]) => {
@@ -87,7 +97,7 @@ const LIKE = [["♥♥","J'adore","uwielbiam","C'est génial !","Super!"],["♥"
 const likeItems = [];
 for (const L of LIKE) {
   const others = LIKE.filter(x => x !== L);
-  for (const n of [...SUBJ, ...DISH]) likeItems.push(cleanMistakes({
+  for (const n of [...SUBJ, ...MEALS]) likeItems.push(cleanMistakes({
     id: `l1:${L[0]}:${n.w}`, q: `${L[0]}   ___ ${n.a}.`, hint: "Wpisz początek zdania pasujący do serduszek (np. J'aime).",
     a: [L[1], `${L[1]} ${n.a}`], m: others.map(x => [x[1], `„${x[1]}” znaczy „${x[2]}” (${x[0]}). Dla ${L[0]} piszemy: ${L[1]}.`]),
     good: `${L[0]} znaczy „${L[2]}”: ${L[1]}.`, rule: `${L[0]} znaczy „${L[2]}”: ${L[1]}.`, sk: `l1:${L[1]}`, sl: `${L[0]} → ${L[1]}`, wt: 0.5,
@@ -130,7 +140,7 @@ export default {
   sections: [
     { id:"subj", name:"Przedmioty", n:6, items: vocab(SUBJ, { prefix:"vs", articles:ARTICLES, hint:vhint }) },
     { id:"food", name:"Jedzenie", n:8, items: vocab(FOOD, { prefix:"vf", articles:ARTICLES, hint:vhint }) },
-    { id:"dish", name:"Dania", n:5, items: vocab(DISH, { prefix:"vd", articles:ARTICLES, hint:vhint }) },
+    { id:"dish", name:"Dania", n:3, items: vocab(DISH, { prefix:"vd", articles:DART, hint:"Napisz po francusku, razem z rodzajnikiem (un, une)." }) },
     { id:"part", name:"Du, de la, des", n:12, items: partItems },
     { id:"neg", name:"Przeczenie", n:3, items: negItems },
     { id:"conj", name:"Odmiana", n:8, items: conj(VERBS, PERS, PLAB, { subject }) },
