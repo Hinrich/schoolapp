@@ -32,7 +32,7 @@ Szczegóły techniczne: `CLAUDE.md`, format testów: `FORMAT.md`.
 ## 2. Trening
 
 **2.1 Odpowiadanie** – Jako uczeń chcę wpisać odpowiedź i od razu dostać wyjaśnienie, żeby uczyć się na błędach.
-- Przy dobrej odpowiedzi: dlaczego dobrze. Przy złej: powód błędu + „Poprawnie: …”.
+- Przy dobrej odpowiedzi: dlaczego dobrze. Przy złej: powód błędu + „Poprawnie: …”, a gdy pasuje kilka form – „Też dobrze: …” (np. isn't sitting / is not sitting; także na liście błędów w wyniku).
 - Brak polskich/obcych znaków diakrytycznych = „Prawie!” (liczy się jako błąd).
 - W pytaniach z wielkimi literami podpowiedź, które słowa poprawić.
 - „Dalej →” przechodzi do następnego pytania.

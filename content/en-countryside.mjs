@@ -79,18 +79,21 @@ const PC = [
   ["sitp", "The parrots ___ on the grass.", "sit", "the parrots", ["are sitting", "'re sitting"], [["are siting", ING.dbl("sitting")], ["is sitting", many("The parrots", "are sitting")], ["sitting", noBe("are sitting")]]],
   ["take", "Mrs Potts ___ a photo of the lake.", "take", "mrs potts", ["is taking", "'s taking"], [["is takeing", ING.e("taking")], ["are taking", one("Mrs Potts", "is taking")], ["taking", noBe("is taking")]]],
   ["draw", "Mrs Potts ___ a picture.", "draw", "mrs potts", ["is drawing", "'s drawing"], [["are drawing", one("Mrs Potts", "is drawing")], ["drawing", noBe("is drawing")]]],
-  ["neg", "Lily ___ with her brother and grandmother.", "not sit", "lily", ["isn't sitting", "is not sitting", "'s not sitting"], [["isn't siting", ING.dbl("sitting")], ["aren't sitting", one("Lily", "isn't sitting")], ["doesn't sitting", "W tym czasie przeczenie robimy z is/are + not: isn't sitting."], ["not sitting", "Brakuje is: isn't sitting."], ["doesn't sit", "Teraz, w tej chwili: isn't sitting (is + not + -ing)."]]],
+  ["neg", "Lily ___ with her brother and grandmother.", "not sit", "lily", ["isn't sitting", "is not sitting", "'s not sitting"], [["isn't siting", ING.dbl("sitting")], ["aren't sitting", one("Lily", "isn't sitting")], ["doesn't sitting", "W tym czasie przeczenie robimy z is/are + not: isn't sitting."], ["not sitting", "Brakuje is: isn't sitting."], ["doesn't sit", "Teraz, w tej chwili: isn't sitting (is + not + -ing)."], ["is sitting", "Zdanie ma być przeczące (not): isn't sitting albo is not sitting."], ["are not sitting", one("Lily", "is not sitting")], ["is'nt sitting", "Apostrof stoi w miejscu opuszczonej litery o: is not → isn't."], ["isnt sitting", "W skrócie brakuje apostrofu: isn't (is not)."]]],
   ["qc", "What ___ the big crocodile doing?", "", "", ["is"], [["are", "Crocodile to jedno zwierzę, więc is."], ["does", "W pytaniu „co teraz robi” używamy is/are: What is … doing?"], ["do", "W pytaniu „co teraz robi” używamy is/are: What is … doing?"]]],
   ["qp", "What ___ the parrots doing?", "", "", ["are"], [["is", "Parrots to kilka papug, więc are."], ["do", "W pytaniu „co teraz robią” używamy is/are: What are … doing?"], ["does", "W pytaniu „co teraz robią” używamy is/are: What are … doing?"]]],
 ];
 const pcItems = PC.map(([id, q, verb, subj, a, m]) => {
   const be = /^(is|'s)/.test(a[0]) ? "is" : /^(are|'re)/.test(a[0]) ? "are" : a[0];
   const full = q.replace("___", a[0]), ing = !!verb;
+  // błędna pisownia -ing (np. siting) z pułapek działa przy każdej formie is/are: is not siting, 's siting…
+  const ingW = a[0].split(" ").pop(), spell = (m || []).map(([x, why]) => [x.split(" ").pop(), why])
+    .filter(([w]) => w !== ingW && w.endsWith("ing") && w.length > 4).map(([w, why]) => ({ re: ` ${w} `, why }));
   return cleanMistakes({
     id: `pc:${id}`, q: ing ? `${q} (${verb})` : q,
     hint: ing ? "Wpisz czasownik w czasie present continuous: is / are + -ing." : "Wpisz is albo are.",
     a, m, strip: subj ? `^(${subj}) ?` : undefined,
-    c: ing ? [{ re: "ing ", not: true, why: `Do czasownika dodajemy -ing. Poprawnie: ${a[0]}.` },
+    c: ing ? [...spell, { re: "ing ", not: true, why: `Do czasownika dodajemy -ing. Poprawnie: ${a[0]}.` },
               { re: "^ (is|are|isn't|aren't|'s|'re|is not|are not) ", not: true, why: `Przed czasownikiem z -ing potrzebne jest is albo are: ${a[0]}.` }] : [],
     good: ing ? `${full} – ${be === "is" ? "jedna osoba/rzecz, więc is" : "kilka osób/rzeczy, więc are"} + czasownik z -ing.` : `${full} – ${be === "is" ? "jedno, więc is" : "kilka, więc are"}.`,
     rule: `Poprawnie: ${full}`, sk: `pc:${id}`, sl: full, say: full,

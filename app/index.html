@@ -121,7 +121,7 @@ background-image:linear-gradient(90deg,transparent 40px,var(--red) 40px,var(--re
 .fb.ok{background:var(--okbg);border-left:5px solid var(--ok)}
 .fb.bad{background:var(--badbg);border-left:5px solid var(--bad)}
 .fb strong{display:block;font-family:Fredoka,sans-serif;font-size:19px;margin-bottom:2px}
-.fb .cor{margin-top:6px;font-weight:700}
+.fb .cor{margin-top:6px;font-weight:700}.fb .alt,.mist .alt{margin-top:2px;font-size:15px;opacity:.85}
 .say{display:inline-flex;align-items:center;gap:8px;margin-top:10px;min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--blue);background:var(--paper);color:var(--blue);font-weight:700;font-size:15px}
 .say.on{background:var(--blue);color:#fff}
 .next{margin-top:16px;min-height:48px;padding:10px 22px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;font-size:17px}
@@ -401,6 +401,10 @@ const SPK='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><p
 const REP=1,REP_GAP=5;
 let qs=[],i=0,score=0,wrong=[],answered=false,exam=false;
 const firstOnly=()=>qs.filter(q=>!q.rep);
+// Inne poprawne odpowiedzi do pokazania po błędzie („Też dobrze: …”): bez wariantów różniących się tylko apostrofem/spacją
+// i bez takich, które zawierają a[0] albo się w nim zawierają (field / a field, j'adore / j'adore le français), ani zaczynających się od apostrofu ('re having – bez podmiotu dziwnie wygląda). Najwyżej 3.
+function altA(q){if(q.ch)return[];const a0=norm(q.a[0]),out=[],seen=new Set([loose(q.a[0])]);
+ for(const x of q.a.slice(1)){const n=norm(x),l=loose(x);if(n[0]==="'"||seen.has(l)||[a0,...out.map(norm)].some(y=>n.includes(y)||y.includes(n)))continue;seen.add(l);out.push(x)}return out.slice(0,3)}
 // Niedokończony test/sprawdzian zapisuje się w localStorage run:<id> po każdym pytaniu,
 // żeby po przypadkowym wyjściu (zamknięcie karty, odświeżenie, powrót) można było kontynuować. RUN_DAYS = ważność.
 const RUN_DAYS=7,runKey=()=>"run:"+T.id;
@@ -438,7 +442,7 @@ function check(pick){
  const fb=document.createElement("div"),st=document.createElement("strong"),p=document.createElement("div");
  fb.className="fb "+(g.ok?"ok":"bad");fb.append(st,p);
  if(g.ok){if(!q.rep)score++;st.textContent=R(["Brawo!","Świetnie!","Super, dobrze!","Tak jest!"]);p.textContent=(q.good||q.rule||"")+(q.a[0]===raw.trim()?"":" Poprawny zapis: "+q.a[0]);}
- else{st.textContent=g.near?"Prawie!":"Niestety, to nie to.";p.textContent=g.why;const c=document.createElement("div");c.className="cor";c.textContent="Poprawnie: "+q.a[0];fb.append(c);if(!q.rep)wrong.push({q,you:raw.trim(),why:g.why});if(again){const r=document.createElement("div");r.className="keys";r.textContent="To pytanie wróci za chwilę – spróbujesz jeszcze raz.";fb.append(r)}}
+ else{st.textContent=g.near?"Prawie!":"Niestety, to nie to.";p.textContent=g.why;const c=document.createElement("div");c.className="cor";c.textContent="Poprawnie: "+q.a[0];fb.append(c);const al=altA(q);if(al.length){const d=document.createElement("div");d.className="alt";d.textContent="Też dobrze: "+al.join(", ");fb.append(d)}if(!q.rep)wrong.push({q,you:raw.trim(),why:g.why});if(again){const r=document.createElement("div");r.className="keys";r.textContent="To pytanie wróci za chwilę – spróbujesz jeszcze raz.";fb.append(r)}}
  if(T.lang&&!q.ch){const sb=document.createElement("button"),txt=sayText(q);sb.type="button";sb.className="say";sb.innerHTML=SPK;sb.title=txt;sb.onclick=()=>speak(txt,sb);fb.append(sb)}
  const sec=T.sections.find(s=>s.id===q.sec);if(!g.ok&&sec&&sec.lesson){const lb=document.createElement("button");lb.type="button";lb.className="say";lb.textContent="📖 Zobacz lekcję";lb.onclick=()=>openLesson(sec.id,"quiz");fb.append(" ",lb)}
  $("fb").appendChild(fb);saveRun();
@@ -454,7 +458,7 @@ function results(partial){if(!partial)clearRun();
  else $("rmsg").textContent=pct===100?"Jesteś gotowy na sprawdzian!":pct>=75?"Bardzo dobrze! Przejrzyj błędy poniżej i spróbuj jeszcze raz.":pct>=50?"Nieźle! Przeczytaj wyjaśnienia błędów i powtórz je.":"Spokojnie, przeczytaj wyjaśnienia i spróbuj jeszcze raz.";
  $("rlist").innerHTML="";
  wrong.forEach(w=>{const li=document.createElement("li"),add=(cls,t)=>{const d=document.createElement("div");d.className=cls;d.textContent=t;li.appendChild(d)};
-  add("mq",w.q.q);add("you","Twoja odpowiedź: "+w.you);add("cor","Poprawnie: "+w.q.a[0]);add("",w.why);$("rlist").appendChild(li)});
+  add("mq",w.q.q);add("you","Twoja odpowiedź: "+w.you);add("cor","Poprawnie: "+w.q.a[0]);const al=altA(w.q);if(al.length)add("alt","Też dobrze: "+al.join(", "));add("",w.why);$("rlist").appendChild(li)});
  $("redo").classList.toggle("hidden",!wrong.length||!!partial);show("res");$("res").scrollIntoView({block:"start",behavior:"smooth"});}
 
 $("start").onclick=()=>{readCfg();if(cfg.mode==="cards"){const ok=cardList().length;$("warn").classList.toggle("hidden",!!ok);if(ok){store.set("cfg:"+T.id,cfg);startCards()}return}
