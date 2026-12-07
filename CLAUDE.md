@@ -21,6 +21,8 @@ Użytkownik zwykle przysyła zdjęcia stron podręcznika i mówi, które ćwicze
 
 ## Jak działa apka (`app/index.html`)
 
+Funkcje z punktu widzenia ucznia i rodzica: `USER-STORIES.md` (aktualizuj przy zmianach w silniku).
+
 Jeden plik HTML (CSS + JS w środku, bez bibliotek). Wczytuje `tests/index.json` i `tests/<id>.json`; w wersji offline dane są wklejone w `<script id="embedded">` przez `build.mjs`.
 
 - **Widoki:** lista testów → ustawienia → pytanie → wynik → statystyki. Wybrany test jest w adresie jako `#<id>`; przy jednym teście lista jest pomijana.
