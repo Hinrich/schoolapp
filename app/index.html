@@ -395,9 +395,10 @@ async function speak(text,btn){btn.classList.add("on");
 const SPK='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Posłuchaj</span>';
 
 // ================= przebieg testu =================
-// W treningu błędne pytanie wraca w tym samym teście (kilka pytań później, najwyżej REP razy).
+// W treningu błędne pytanie wraca w tym samym teście (REP_GAP pytań później, najwyżej REP razy).
+// Pytania z wyborem (ch) nie wracają – po chwili dziecko pamięta, który przycisk był zielony; wracają częściej w kolejnych testach (learnW).
 // Powtórki (rep>0) nie liczą się do wyniku ani do statystyk – liczy się pierwsza odpowiedź.
-const REP=2,REP_GAP=3;
+const REP=1,REP_GAP=5;
 let qs=[],i=0,score=0,wrong=[],answered=false,exam=false;
 const firstOnly=()=>qs.filter(q=>!q.rep);
 // Niedokończony test/sprawdzian zapisuje się w localStorage run:<id> po każdym pytaniu,
@@ -430,7 +431,7 @@ function check(pick){
  const q=qs[i],raw=typeof pick==="string"?pick:$("inp").value,inp=$("inp");
  if(!raw.trim()){inp.focus();return}
  const g=grade(q,raw);answered=true;if(!q.rep)rec(q,g.ok,raw.trim());
- const again=!exam&&!g.ok&&(q.rep||0)<REP;if(again){qs.splice(Math.min(qs.length,i+1+REP_GAP),0,{...q,rep:(q.rep||0)+1});$("qnum").textContent=`Pytanie ${i+1} z ${qs.length}`}
+ const again=!exam&&!g.ok&&!q.ch&&(q.rep||0)<REP;if(again){qs.splice(Math.min(qs.length,i+1+REP_GAP),0,{...q,rep:(q.rep||0)+1});$("qnum").textContent=`Pytanie ${i+1} z ${qs.length}`}
  if(exam){if(g.ok)score++;else wrong.push({q,you:raw.trim(),why:g.why});saveRun();next();return}
  inp.disabled=true;$("check").disabled=true;inp.className=g.ok?"ok":"bad";
  $("choices").querySelectorAll("button").forEach(b=>{b.disabled=true;if(b.dataset.v===q.a[0])b.classList.add("ok");else if(b.dataset.v===raw)b.classList.add("bad")});
