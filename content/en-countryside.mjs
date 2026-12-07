@@ -151,13 +151,14 @@ const RID = [
   ["Cows and sheep sometimes live here.", "a field", ["field"], "pole"],
   ["Fish can swim here.", "a river", ["river", "a lake", "lake"], "rzeka"],
   ["You put this on your bed when you're cold.", "a blanket", ["blanket"], "koc"],
-  ["What are Lily and her family doing in the forest? (str. 55)", "They're having a picnic.", ["They are having a picnic.", "having a picnic", "a picnic", "picnic"], "mają piknik"],
-  ["Where do Lock and Key want to go for a picnic? (str. 59)", "To the countryside.", ["the countryside", "countryside"], "na wieś"],
-  ["Where does Ruby live? (str. 61)", "In Australia.", ["Australia", "in Kemble Creek", "Kemble Creek", "in the Outback", "the Outback"], "w Australii"],
+  // bez pytań o treść czytanek – tylko zagadki ze słówek działu (własne id, żeby nie mieszać statystyk ze starymi pytaniami)
+  ["It's very high. You can climb it.", "a mountain", ["mountain"], "góra", "m"],
+  ["You walk over it to cross a river.", "a bridge", ["bridge"], "most", "b"],
+  ["Water falls down from high rocks here.", "a waterfall", ["waterfall"], "wodospad", "wf"],
 ];
-const ridItems = RID.map(([q, a, alt, pl], k) => ({
-  id: `r:${k}`, q, hint: "Odpowiedz po angielsku krótko.", a: [a, ...alt],
-  good: `${a} – ${pl}.`, rule: `Odpowiedź: ${a} (${pl}).`, sk: `r:${k}`, sl: `${q} → ${a}`,
+const ridItems = RID.map(([q, a, alt, pl, key], k) => ({
+  id: `r:${key ?? k}`, q, hint: "Odpowiedz po angielsku krótko.", a: [a, ...alt],
+  good: `${a} – ${pl}.`, rule: `Odpowiedź: ${a} (${pl}).`, sk: `r:${key ?? k}`, sl: `${q} → ${a}`,
 }));
 
 // ---------- lekcje (slajdy w trybie „Nauka”) ----------
@@ -175,7 +176,7 @@ const L_PC = [
     tip: "Podwajamy, gdy na końcu jest **jedna samogłoska + jedna spółgłoska**: s-**i-t** → sitting." },
   { t: "Przeczenie i pytanie", p: ["Przeczenie: **isn't / aren't** + -ing.", "Pytanie: **is / are** idzie przed osobę."],
     ex: [["Lily isn't sitting with her brother.", "Lily nie siedzi z bratem."], ["What is the big crocodile doing?", "Co robi duży krokodyl?"], ["It's sitting by the river.", "Siedzi nad rzeką."], ["What are the parrots doing?", "Co robią papugi?"]] },
-  { t: "Z czytanki (str. 55)", ex: [["They're having a picnic in the forest.", "Mają piknik w lesie."], ["Charlie and his grandmother are sitting on a blanket.", "Charlie i babcia siedzą na kocu."], ["Lily's standing next to the lake.", "Lily stoi przy jeziorze."], ["She's throwing bread to the ducks.", "Rzuca chleb kaczkom."], ["The ducks are eating the family's lunch!", "Kaczki jedzą obiad rodziny!"]] },
+  { t: "Więcej przykładów", ex: [["They're having a picnic in the forest.", "Mają piknik w lesie."], ["Charlie and his grandmother are sitting on a blanket.", "Charlie i babcia siedzą na kocu."], ["Lily's standing next to the lake.", "Lily stoi przy jeziorze."], ["She's throwing bread to the ducks.", "Rzuca chleb kaczkom."], ["The ducks are eating the family's lunch!", "Kaczki jedzą obiad rodziny!"]] },
 ];
 const L_SHALL = [
   { t: "Shall I…? = Czy mam…?", p: ["Gdy **proponujemy pomoc**, pytamy: **Shall I** + czasownik…?", "Gdy proponujemy coś zrobić razem: **Shall we**…? (we = my)."],
