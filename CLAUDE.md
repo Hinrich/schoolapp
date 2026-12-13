@@ -25,6 +25,7 @@ Funkcje z punktu widzenia ucznia i rodzica: `USER-STORIES.md` (aktualizuj przy z
 
 Jeden plik HTML (CSS + JS w środku, bez bibliotek). Wczytuje `tests/index.json` i `tests/<id>.json`; w wersji offline dane są wklejone w `<script id="embedded">` przez `build.mjs`.
 
+- **Lista działów:** pogrupowana per przedmiot – pole `subject` testu albo początek tytułu przed „ – ” (np. „Przyroda – Skały” → grupa Przyroda, w grupie tytuł „Skały”). Tytuły nowych testów zaczynaj od nazwy przedmiotu.
 - **Widoki:** lista testów → ustawienia → pytanie → wynik → statystyki. Wybrany test jest w adresie jako `#<id>`; przy jednym teście lista jest pomijana.
 - **Ustawienia:** tryb i działy do wyboru; zawsze pełna długość (`n` z każdego działu). Po otwarciu testu zawsze Trening i wszystkie działy; w localStorage `cfg:<id>` zostaje tylko kierunek fiszek.
 - **Medale tematów (`medal()`, `renderMedals()`):** przy każdym temacie w ustawieniach, z tych samych kluczy `sk` co statystyki: 🌱 zaczęte; 🥉 każdy klucz przećwiczony; 🥈 umie (ostatnio dobrze) ≥ 80%; 🥇 umie wszystko i ≥ 80% opanowane (`MASTER`). 🏆 pod tematami, gdy wszystkie są złote. Podpowiedź (title) mówi, czego brakuje do następnego medalu.

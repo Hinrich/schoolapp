@@ -10,7 +10,7 @@ Szczegóły techniczne: `CLAUDE.md`, format testów: `FORMAT.md`.
 ## 1. Wybór działu i ustawienia
 
 **1.1 Wybór działu** – Jako uczeń chcę wybrać dział z listy, żeby uczyć się do konkretnego sprawdzianu.
-- Lista „Wybierz dział”; wybrany dział jest w adresie (`#<id>`), więc można zapisać link.
+- Lista „Wybierz dział”, pogrupowana per przedmiot (Angielski, Przyroda, Francuski…); wybrany dział jest w adresie (`#<id>`), więc można zapisać link.
 - Gdy jest tylko jeden dział, lista jest pomijana.
 - „← Wszystkie działy” wraca do listy.
 

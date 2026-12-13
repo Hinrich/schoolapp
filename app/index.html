@@ -51,6 +51,7 @@ background-image:linear-gradient(90deg,transparent 40px,var(--red) 40px,var(--re
 .tests button:hover{border-color:var(--blue)}
 .tests b{display:block;font-family:Fredoka,sans-serif;font-size:20px;font-weight:600}
 .tests span{color:var(--soft);font-size:15px}
+.tests .grp{font-family:Fredoka,sans-serif;font-size:22px;font-weight:600;margin:10px 0 -2px}.tests .grp:first-child{margin-top:0}
 .lbl{font-weight:700;margin:16px 0 8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{position:relative}
@@ -305,8 +306,11 @@ function renderHome(){
  document.title="Nauka do sprawdzianów";$("title").textContent="Nauka do sprawdzianów";$("subtitle").textContent="Ćwiczenia, fiszki i lekcje. Przy błędzie dowiesz się, dlaczego.";
  $("homeLink").classList.add("hidden");
  const ul=$("testList");ul.innerHTML="";
- INDEX.forEach(t=>{const li=document.createElement("li"),b=document.createElement("button"),bt=document.createElement("b"),sp=document.createElement("span");
-  b.type="button";bt.textContent=t.title;sp.textContent=`${t.subtitle||""}${t.subtitle?" · ":""}${t.questions} ${plural(t.questions,"pytanie","pytania","pytań")} na sprawdzianie`;b.append(bt,sp);b.onclick=()=>{location.hash=t.id};li.append(b);ul.append(li)});
+ // grupowanie per przedmiot: pole subject albo początek tytułu przed „ – ” (wtedy w grupie tytuł bez przedmiotu)
+ const subj=t=>t.subject||(t.title.includes(" – ")?t.title.split(" – ")[0]:"Inne"),groups=[];
+ INDEX.forEach(t=>{const g=subj(t);let x=groups.find(y=>y.name===g);if(!x)groups.push(x={name:g,tests:[]});x.tests.push(t)});
+ groups.forEach(g=>{const h=document.createElement("li");h.className="grp";h.textContent=g.name;ul.append(h);g.tests.forEach(t=>{const li=document.createElement("li"),b=document.createElement("button"),bt=document.createElement("b"),sp=document.createElement("span");
+  b.type="button";bt.textContent=!t.subject&&t.title.startsWith(g.name+" – ")?t.title.slice(g.name.length+3):t.title;sp.textContent=`${t.subtitle||""}${t.subtitle?" · ":""}${t.questions} ${plural(t.questions,"pytanie","pytania","pytań")} na sprawdzianie`;b.append(bt,sp);b.onclick=()=>{location.hash=t.id};li.append(b);ul.append(li)})});
  if(!INDEX.length)ul.innerHTML='<li class="empty">Brak działów.</li>';
  show("home");}
 async function route(){

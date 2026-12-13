@@ -12,7 +12,8 @@ Silnika (`app/index.html`) nie trzeba zmieniać, żeby dodać test.
 ```json
 {
   "id": "en-unit3",                 // małe litery, cyfry, myślniki; unikalne
-  "title": "Angielski – Unit 3",
+  "title": "Angielski – Unit 3",     // „Przedmiot – temat”: na liście grupa Angielski, w niej „Unit 3”
+  "subject": "Angielski",           // opcjonalnie: przedmiot, gdy tytuł nie zaczyna się od „Przedmiot – ”
   "subtitle": "Food, can/can't, some/any",
   "lang": "en-GB",                  // język wymowy (przycisk „Posłuchaj”); BCP-47
   "order": 2,                       // opcjonalnie: kolejność na liście

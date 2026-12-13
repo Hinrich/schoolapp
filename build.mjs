@@ -20,7 +20,7 @@ for (const f of files) {
 }
 tests.sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || a.title.localeCompare(b.title, "pl"));
 
-const index = tests.map(t => ({ id: t.id, title: t.title, subtitle: t.subtitle || "", lang: t.lang, questions: t.sections.reduce((s, x) => s + x.n, 0) }));
+const index = tests.map(t => ({ id: t.id, title: t.title, ...(t.subject ? { subject: t.subject } : {}), subtitle: t.subtitle || "", lang: t.lang, questions: t.sections.reduce((s, x) => s + x.n, 0) }));
 
 await rm(p("docs/"), { recursive: true, force: true });
 await mkdir(p("docs/tests/"), { recursive: true });
