@@ -26,5 +26,12 @@
   "subtitle": "Przedmioty, jedzenie, du/de la/des, przeczenie, odmiana, co lubię",
   "lang": "fr-FR",
   "questions": 51
+ },
+ {
+  "id": "fr-famille",
+  "title": "Francuski – Ma famille",
+  "subtitle": "Twarz, wygląd, rodzina, mon/ma/son/sa, habiter i avoir, zwierzęta, pięć zmysłów",
+  "lang": "fr-FR",
+  "questions": 51
  }
 ]
