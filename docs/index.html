@@ -266,6 +266,13 @@ background-image:linear-gradient(90deg,transparent 40px,var(--red) 40px,var(--re
   </form>
 </section>
 
+<section class="paper hidden" id="claim">
+  <h2>Wyniki bez logowania</h2>
+  <p id="clTxt"></p>
+  <p class="sub">Wybierz „Nie”, jeśli na tym urządzeniu ćwiczył ktoś inny – wtedy na koncie zostaną tylko jego własne wyniki.</p>
+  <div class="row"><button class="go" id="clYes" type="button">Tak, dołącz</button><button class="ghost" id="clNo" type="button">Nie, usuń je</button></div>
+</section>
+
 <p class="ver" id="ver"></p>
 </div>
 <script id="embedded" type="application/json"></script>
@@ -280,13 +287,13 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const norm=s=>String(s).toLowerCase().replace(/[’‘`´]/g,"'").replace(/œ/g,"oe").replace(/æ/g,"ae").replace(/[.!?,…;:„”"«»“]/g," ").replace(/'\s+/g,"'").replace(/\s+/g," ").trim();
 const loose=s=>norm(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/['\s-]/g,"");
 const store={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const VIEWS=["home","setup","quiz","cards","lesson","res","stats","login"];
+const VIEWS=["home","setup","quiz","cards","lesson","res","stats","login","claim"];
 // Konto do synchronizacji wyników między urządzeniami (Firebase, e-mail + hasło).
 // Wklej tu obiekt firebaseConfig z konsoli Firebase; null = bez logowania, tylko ta przeglądarka.
 const FIREBASE={apiKey:"AIzaSyDtSfIAYF6a4MtZotoGi0IOALvPcNtddOc",authDomain:"schoolapp-68048.firebaseapp.com",projectId:"schoolapp-68048",storageBucket:"schoolapp-68048.firebasestorage.app",messagingSenderId:"158859444503",appId:"1:158859444503:web:d2919888eb5a3a7ce7b752"};
 // Wersja = czas zbudowania (build.mjs wpisuje ją w miejsce __VER__ i zapisuje docs/version.json).
 // Strona porównuje swoją wersję z version.json; nowsza → pasek „Odśwież” (wczytuje stronę z ?v=…, z pominięciem pamięci przeglądarki).
-const VER="2026-12-30 15:49:32";
+const VER="2026-12-30 17:19:39";
 {const ok=!VER.startsWith("__");$("ver").textContent=ok?"Wersja z "+VER.slice(8,10)+"."+VER.slice(5,7)+"."+VER.slice(0,4)+", "+VER.slice(11,16):"Wersja robocza";
  let nv=null;const check=async()=>{if(!ok||!/^https?:$/.test(location.protocol))return;try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=(await r.json()).v;if(v&&v>VER){nv=v;$("newver").classList.remove("hidden")}}catch(e){}};
  $("newverGo").onclick=()=>{if(typeof flush==="function")try{flush()}catch(e){}location.replace(location.pathname+"?v="+encodeURIComponent(nv||Date.now())+location.hash)};
@@ -579,9 +586,25 @@ const getFb=()=>fbp||(fbp=(async()=>{const v="https://www.gstatic.com/firebasejs
  const [a,au,fs]=await Promise.all([import(v+"app.js"),import(v+"auth.js"),import(v+"firestore.js")]);
  const app=a.initializeApp(FIREBASE),auth=au.getAuth(app),db=fs.getFirestore(app);
  await auth.authStateReady();fbUid=auth.currentUser?auth.currentUser.uid:null;return{au,fs,auth,db}})().catch(e=>{fbp=null;throw e}));
+// Wyniki w tej przeglądarce należą do konta zapisanego w OWNER (albo do gościa, gdy go brak).
+// Po zalogowaniu wyniki gościa dołączamy do konta tylko za zgodą; po wylogowaniu przeglądarka jest czyszczona.
+const OWNER="statsOwner",localKeys=re=>{const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(re.test(k))out.push(k)}}catch(e){}return out};
+const guestTests=()=>localKeys(/^stats:/).filter(k=>{const v=store.get(k);return v&&(Object.keys(v.items||{}).length+Object.keys(v.cards||{}).length)>0}).map(k=>k.slice(6));
+function clearLocal(){for(const k of localKeys(/^(stats|run):/))try{localStorage.removeItem(k)}catch(e){}try{localStorage.removeItem(OWNER)}catch(e){}}
+const setOwner=uid=>{try{localStorage.setItem(OWNER,uid)}catch(e){}};
+let claimUid=null,claimP=null,claimPrev=null;
+const claim=(uid,asked)=>{if(claimUid!==uid){claimUid=uid;claimP=claimLocal(uid,asked)}return claimP};
+async function claimLocal(uid,asked){let owner=null;try{owner=localStorage.getItem(OWNER)}catch(e){}
+ if(owner===uid)return;const g=guestTests();
+ if(owner||!g.length||!asked){if(owner)clearLocal();setOwner(uid);return} // inne konto: czyścimy; brak wyników albo strona otwarta już po zalogowaniu (stare dane): bez pytania
+ const names=g.map(id=>{const t=INDEX.find(x=>x.id===id);return t?"„"+t.title+"”":null}).filter(Boolean);
+ $("clTxt").textContent="Na tym urządzeniu są wyniki z ćwiczeń bez logowania"+(names.length?" ("+names.join(", ")+")":"")+". Dołączyć je do konta?";
+ const cur=VIEWS.find(x=>!$(x).classList.contains("hidden"));claimPrev=cur==="login"?lgPrev:cur||"home";show("claim");
+ const yes=await new Promise(ok=>{$("clYes").onclick=()=>ok(true);$("clNo").onclick=()=>ok(false)});
+ if(!yes)clearLocal();setOwner(uid);const back=claimPrev;claimPrev=null;show(back==="claim"?"home":back)}
 const getDb=()=>dbp||(dbp=(async()=>{try{
  if(window.claude&&window.claude.use){const [d,u]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);if(!d||!u)return null;const id=await u.id();return id?{who:"",doc:tid=>d.doc(`data/users/${id}/stats-${tid}`)}:null}
- if(!canFb())return null;const f=await getFb(),u=f.auth.currentUser;if(!u)return null;
+ if(!canFb())return null;const f=await getFb(),u=f.auth.currentUser;if(!u)return null;await claim(u.uid,false);
  return{who:u.email||"",doc:tid=>{const r=f.fs.doc(f.db,"users",u.uid,"stats",tid);
   // setDoc czeka na serwer; bez internetu Firestore trzyma zapis w kolejce, więc nie blokujemy kolejnych zapisów
   return{get:async()=>{const x=await f.fs.getDoc(r);return{exists:x.exists(),data:()=>x.data()}},set:v=>Promise.race([f.fs.setDoc(r,v),new Promise(ok=>setTimeout(ok,5000))])}}};
@@ -594,6 +617,7 @@ function merge(a,b){const out={items:{...(a.items||{})},hist:[...(a.hist||[])],c
 async function loadStats(){
  const tid=T.id;ref=null;const s=store.get(lkey());ST=s&&s.items?{items:s.items,hist:s.hist||[],cards:s.cards||{}}:{items:{},hist:[],cards:{}};srcNote();
  const c=await getDb();if(!c||!T||T.id!==tid){srcNote();return}
+ {const s2=store.get(lkey());ST=s2&&s2.items?{items:s2.items,hist:s2.hist||[],cards:s2.cards||{}}:{items:{},hist:[],cards:{}}} // po pytaniu o wyniki gościa mogły zostać usunięte
  try{const r=c.doc(tid),snap=await r.get();if(!T||T.id!==tid)return;ref=r;refWho=c.who;
   const hadLocal=Object.keys(ST.items).length+Object.keys(ST.cards).length>0;
   if(snap.exists)ST=merge(JSON.parse(JSON.stringify(snap.data())),ST);
@@ -617,7 +641,7 @@ function renderAcct(u){const a=$("acct");a.innerHTML="";a.classList.remove("hidd
  a.append(b)}
 function openLogin(){const cur=VIEWS.find(x=>!$(x).classList.contains("hidden"));if(cur&&cur!=="login")lgPrev=cur;
  $("lgErr").classList.add("hidden");$("lgMsg").classList.add("hidden");$("lgPass").value="";show("login");$("lgMail").focus()}
-const lgClose=()=>show(lgPrev);
+const lgClose=()=>{if(claimPrev)return;show(lgPrev)};
 const lgSay=(id,t)=>{$("lgErr").classList.add("hidden");$("lgMsg").classList.add("hidden");$(id).textContent=t;$(id).classList.remove("hidden")};
 const lgWhy=e=>{const c=e&&e.code||"";
  if(/invalid-credential|wrong-password|user-not-found|invalid-email|missing-password/.test(c))return"Zły e-mail albo hasło. Sprawdź i spróbuj jeszcze raz.";
@@ -631,9 +655,9 @@ $("lgReset").onclick=async()=>{const m=$("lgMail").value.trim();if(!m){lgSay("lg
  try{const f=await getFb();await f.au.sendPasswordResetEmail(f.auth,m);lgSay("lgMsg","Jeśli to konto istnieje, na ten adres przyjdzie link do zmiany hasła.")}
  catch(err){lgSay("lgErr",lgWhy(err))}};
 $("lgBack").onclick=lgClose;
-async function logout(){clearTimeout(saveT);try{await flush()}catch(e){}try{const f=await getFb();await f.au.signOut(f.auth)}catch(e){}}
+async function logout(){clearTimeout(saveT);try{await flush()}catch(e){}ref=null;clearLocal();try{const f=await getFb();await f.au.signOut(f.auth)}catch(e){}}
 if(canFb())getFb().then(f=>{renderAcct(f.auth.currentUser);
- f.au.onAuthStateChanged(f.auth,u=>{renderAcct(u);const id=u?u.uid:null;if(id===fbUid)return;fbUid=id;dbp=null;ref=null;if(T)loadStats()})}).catch(()=>{});
+ f.au.onAuthStateChanged(f.auth,u=>{renderAcct(u);const id=u?u.uid:null;if(id===fbUid)return;fbUid=id;dbp=null;ref=null;claimUid=null;if(u)claim(u.uid,true);if(T)loadStats()})}).catch(()=>{});
 function rec(q,ok,you){const k=q.sk||q.id;const it=ST.items[k]||(ST.items[k]={l:q.sl||q.q,t:q.secName,tid:q.sec,r:0,w:0,lw:"",s:0});it.l=q.sl||q.q;it.t=q.secName;it.tid=q.sec;
  it.d=Date.now();if(ok){it.r++;it.s=(it.s||0)+1}else{it.w++;it.lw=you;it.s=0}persist()}
 function addSession(s,n){if(!n)return;const d=new Date(),p=x=>String(x).padStart(2,"0");const x={d:`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`,s,n,e:exam?1:0};if(exam&&examPred!=null)x.p=examPred;ST.hist.push(x);ST.hist=ST.hist.slice(-30);persist()}

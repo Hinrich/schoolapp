@@ -109,8 +109,8 @@ Szczegóły techniczne: `CLAUDE.md`, format testów: `FORMAT.md`.
 ## 7. Konta i urządzenia
 
 **7.1 Logowanie** – Jako uczeń chcę zalogować się e-mailem i hasłem, żeby mieć te same wyniki na telefonie i komputerze.
-- Statystyki scalane z zapisanymi w przeglądarce.
-- „Zalogowano: …” i „Wyloguj” (przed wylogowaniem zapisuje zaległe zmiany).
+- Gdy na urządzeniu są wyniki z ćwiczeń bez logowania, strona pyta „Dołączyć je do konta?”: „Tak, dołącz” scala je z kontem, „Nie, usuń je” usuwa je z urządzenia (np. gdy ćwiczył ktoś inny). Bez wyników gościa – bez pytania.
+- „Zalogowano: …” i „Wyloguj” (przed wylogowaniem zapisuje zaległe zmiany, potem usuwa z przeglądarki wyniki i niedokończone testy, więc gość zaczyna od zera).
 - „Nie pamiętam hasła” wysyła e-mail do zmiany hasła (najpierw trzeba wpisać e-mail).
 
 **7.2 Konta zakłada rodzic** – Jako rodzic chcę sam zakładać konta (konsola Firebase), żeby nikt obcy nie mógł się zarejestrować.
