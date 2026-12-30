@@ -203,16 +203,16 @@ for (const p of ["je","tu","il","elle"]) for (const [n, g] of PN) {
 }
 
 // ---------- odmiana: habiter, avoir ----------
-const PERS = [["je",0],["tu",1],["il",2],["elle",2],["on",2],["ils",5],["elles",5]];
+const PERS = [["je",0],["tu",1],["il",2],["elle",2],["on",2],["nous",3],["vous",4],["ils",5],["elles",5]];
 const PLAB = ["je","tu","il / elle / on","nous","vous","ils / elles"];
 const VERBS = {
   habiter: { pl: "mieszkać", forms: ["habite","habites","habite","habitons","habitez","habitent"], obj: "avec un chat",
-    traps: { 5: [["habitents","Ils habitent – końcówka -ent, bez s na końcu."]] } },
+    traps: { 3: [["habitont","Nous habitons – końcówka -ons."]], 5: [["habitents","Ils habitent – końcówka -ent, bez s na końcu."]] } },
   avoir: { pl: "mieć", forms: ["ai","as","a","avons","avez","ont"], obj: "un chien",
     traps: { 0: [["suis","„Je suis” znaczy „jestem”. Mam = j'ai."],["est","„Est” znaczy „jest”. Mam = j'ai."]],
              1: [["es","„Tu es” znaczy „jesteś”. Masz = tu as."]],
              2: [["est","„Est” znaczy „jest”. Ma = a: il a."],["à","Czasownik „ma” piszemy bez akcentu: a. „À” z akcentem znaczy „do, w”."]],
-             5: [["sont","„Sont” znaczy „są”. Mają = ont: ils ont."],["onts","Ils ont – bez s na końcu."],["a","„A” jest dla il / elle (jeden). Dla ils / elles: ont."]] } },
+             3: [["sommes","„Nous sommes” znaczy „jesteśmy”. Mamy = nous avons."],["ons","„Ons” to tylko końcówka. Mamy = nous avons."]], 4: [["êtes","„Vous êtes” znaczy „jesteście”. Macie = vous avez."]], 5: [["sont","„Sont” znaczy „są”. Mają = ont: ils ont."],["onts","Ils ont – bez s na końcu."],["a","„A” jest dla il / elle (jeden). Dla ils / elles: ont."]] } },
 };
 const subject = (p, form) => p === "je" && isVowel(form) ? "J'" : cap(p) + " ";
 const conjItems = conj(VERBS, PERS, PLAB, { subject });
@@ -425,11 +425,11 @@ const L_POSS = [
   { t: "Zagadki rodzinne", ex: [["La grand-mère est la mère de ma mère.", "Babcia to mama mojej mamy."], ["Le grand-père est le père de mon père.", "Dziadek to tata mojego taty."]] },
 ];
 const L_CONJ = [
-  { t: "Habiter – mieszkać", table: [["Osoba", "habiter"], ["je", "**j'**habite"], ["tu", "habit**es**"], ["il / elle / on", "habit**e**"], ["ils / elles", "habit**ent**"]],
+  { t: "Habiter – mieszkać", table: [["Osoba", "habiter"], ["je", "**j'**habite"], ["tu", "habit**es**"], ["il / elle / on", "habit**e**"], ["nous", "habit**ons**"], ["vous", "habit**ez**"], ["ils / elles", "habit**ent**"]],
     ex: [["Tu habites avec qui ?", "Z kim mieszkasz?"], ["J'habite avec ma mère.", "Mieszkam z mamą."]], tip: "Przed h je skraca się do j': **j'habite**." },
-  { t: "Avoir – mieć", table: [["Osoba", "avoir"], ["je", "**j'ai**"], ["tu", "**as**"], ["il / elle / on", "**a**"], ["ils / elles", "**ont**"]],
+  { t: "Avoir – mieć", table: [["Osoba", "avoir"], ["je", "**j'ai**"], ["tu", "**as**"], ["il / elle / on", "**a**"], ["nous", "**avons**"], ["vous", "**avez**"], ["ils / elles", "**ont**"]],
     ex: [["Tu as des animaux ?", "Masz zwierzęta?"], ["Elles ont les cheveux longs.", "One mają długie włosy."], ["Ils n'ont pas d'animaux.", "Oni nie mają zwierząt."]],
-    tip: "Avoir trzeba zapamiętać: j'ai, tu as, il a, ils ont. **A** (ma) piszemy bez akcentu." },
+    tip: "Avoir trzeba zapamiętać: j'ai, tu as, il a, nous avons, vous avez, ils ont. **A** (ma) piszemy bez akcentu." },
 ];
 const L_ADJ = [
   { t: "Il est… / Elle est…", p: ["Gdy mówimy o kobiecie lub dziewczynce, zwykle dodajemy **-e**."],
